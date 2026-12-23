@@ -32,6 +32,7 @@ public class MainActivity extends Activity implements LocationListener {
     private static final String ORIGIN = "https://rumo.local/";
     private static final List<String> CONTA = Arrays.asList("identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
     private WebView web;
+    private Mapa mapa;
     private AudioManager am;
     private LocationManager lm;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -53,6 +54,8 @@ public class MainActivity extends Activity implements LocationListener {
         moved = getPreferences(MODE_PRIVATE).getLong("moved", 0);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         createWeb();
+        IntentFilter r = new IntentFilter(Versao.RESULTADO);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(instalador, r, RECEIVER_NOT_EXPORTED); else registerReceiver(instalador, r);
         obs = new ContentObserver(h) {
             @Override public void onChange(boolean self, Uri u) {
                 if (u == null) return;
@@ -90,7 +93,9 @@ public class MainActivity extends Activity implements LocationListener {
                 return true;
             }
         });
-        setContentView(web);
+        if (mapa != null) mapa.fechar();
+        android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(web); mapa = new Mapa(this, f);
+        setContentView(f);
         web.loadUrl(ORIGIN + "index.html");
     }
 
@@ -102,7 +107,7 @@ public class MainActivity extends Activity implements LocationListener {
             if ("https".equals(u.getScheme()) && CONTA.contains(u.getHost())) return null;
             if ("rumo.local".equals(u.getHost())) {
                 if (p.equals("/index.html")) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
-                if (p.equals("/saira.woff2")) return new WebResourceResponse("font/woff2", null, getAssets().open("saira.woff2"));
+                if (p.matches("/[a-z]+\\.woff2")) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
                 if (p.startsWith("/icon/")) return new WebResourceResponse("image/png", null, new ByteArrayInputStream(icon(p.substring(6))));
                 if (p.equals("/art")) { MediaService m = MediaService.self; byte[] a = m == null ? null : m.artBytes(); if (a != null) return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(a)); }
             }
@@ -133,9 +138,12 @@ public class MainActivity extends Activity implements LocationListener {
         }
     };
 
-    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); full(); vols.clear(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()"); }
+    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); full(); vols.clear(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
+        // voltou das definições com a autorização dada: segue sem novo toque
+        if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
+        else procurar(); }
     @Override protected void onPause() { visible = false; h.removeCallbacks(tick); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); stopGps(); stopService(new Intent(this, TripService.class)); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); js("window.goHome&&goHome()"); }
     @Override public void onBackPressed() { js("window.goHome&&goHome()"); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
@@ -151,6 +159,49 @@ public class MainActivity extends Activity implements LocationListener {
         if (q == 7 && picker != null) { picker.onReceiveValue(r == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null); picker = null; }
     }
     @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { gps(); js("window.refresh&&refresh()"); }
+
+    // ---- versão nova: ao abrir só avisa; instalar é sempre a pedido
+    private boolean aInstalar, esperaAutorizacao;
+    private long vistoEm;
+    private String haNova;
+    private void versao(String estado, String nome) { js("window.onVersao&&onVersao(" + JSONObject.quote(estado) + "," + JSONObject.quote(nome == null ? "" : nome) + ")"); }
+    private final BroadcastReceiver instalador = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            int r = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (r == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                Intent pedido = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                try { if (pedido != null) { startActivity(pedido); versao("parado", null); return; } } catch (RuntimeException e) { /* este rádio não tem o ecrã de instalar */ }
+            }
+            versao(r == PackageInstaller.STATUS_SUCCESS || r == PackageInstaller.STATUS_FAILURE_ABORTED ? "parado" : "recusada", null);
+        }
+    };
+    private void procurar() {
+        if (SystemClock.elapsedRealtime() - vistoEm < 60000 && vistoEm != 0) { if (haNova != null) versao("nova", haNova); return; } // a página pode ter aberto depois da resposta
+        vistoEm = SystemClock.elapsedRealtime(); verVersao(false);
+    }
+    private void verVersao(final boolean instalar) {
+        if (aInstalar) return;
+        aInstalar = instalar;
+        final Context c = getApplicationContext();
+        if (instalar) versao("procurar", null);
+        new Thread(() -> {
+            String e = null, n = null;
+            try {
+                Versao v = Versao.nova(c);
+                if (v != null) n = v.nome;
+                if (instalar && v != null) { versao("descarregar", n); v.instalar(c); }
+                else if (v != null) e = "nova"; else if (instalar) e = "igual";
+            } catch (IOException | RuntimeException x) { note("atualizar: " + x); if (instalar) e = "falhou"; }
+            final String fe = e, fn = n;
+            h.post(() -> { if (instalar) aInstalar = false; else if (aInstalar) return; if (fn != null || "igual".equals(fe)) haNova = fn; if (fe != null) versao(fe, fn); });
+        }).start();
+    }
+    private void atualizarApp() {
+        if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) { verVersao(true); return; }
+        esperaAutorizacao = true; versao("autorizar", null);
+        try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
+        catch (RuntimeException e) { esperaAutorizacao = false; versao("semmenu", null); }
+    }
 
     // ---- GPS
     private void gps() {
@@ -187,6 +238,20 @@ public class MainActivity extends Activity implements LocationListener {
         h.post(() -> { try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { js("say(" + JSONObject.quote(fail) + ");draw()"); } });
     }
 
+    /** 2G a 5G. A partir do Android 11 o sistema só o diz com acesso ao telefone, que não pedimos: aí fica "Dados". */
+    @SuppressWarnings("deprecation")
+    private static String geracao(ConnectivityManager cm) {
+        try {
+            NetworkInfo i = cm.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
+            int t = i == null ? 0 : i.getSubtype();
+            if (t == 20) return "5G";
+            if (t == 13 || t == 18 || t == 19) return "4G";
+            if (t == 1 || t == 2 || t == 4 || t == 7 || t == 11 || t == 16) return "2G";
+            if (t > 0) return "3G";
+        } catch (RuntimeException e) { /* sem autorização */ }
+        return "Dados";
+    }
+
     public class Bridge {
         @JavascriptInterface public String apps() {
             PackageManager pm = getPackageManager();
@@ -218,6 +283,18 @@ public class MainActivity extends Activity implements LocationListener {
                 ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
                 NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
                 o.put("net", n == null ? "" : n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi" : n.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "Dados" : "Rede");
+                // força do sinal, de 0 a 4; sem valor quando não há ligação ou o rádio não a diz
+                boolean wifi = false, movel = false;
+                for (Network x : cm.getAllNetworks()) { NetworkCapabilities k = cm.getNetworkCapabilities(x); if (k != null) { wifi |= k.hasTransport(NetworkCapabilities.TRANSPORT_WIFI); movel |= k.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR); } }
+                if (wifi) {
+                    int r = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).getConnectionInfo().getRssi();
+                    o.put("wifi", r > -127 && r < 0 ? android.net.wifi.WifiManager.calculateSignalLevel(r, 5) : 4);
+                }
+                if (Build.VERSION.SDK_INT >= 28) {
+                    android.telephony.SignalStrength g = ((android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE)).getSignalStrength();
+                    if (g != null && (movel || g.getLevel() > 0)) o.put("movel", g.getLevel());
+                } else if (movel) o.put("movel", 4);
+                if (movel) o.put("tipo", geracao(cm));
             } catch (Exception e) { note("estado: " + e); }
             return o.toString();
         }
@@ -233,7 +310,18 @@ public class MainActivity extends Activity implements LocationListener {
                 }
             });
         }
+        /** Lugar do Norteo no ecrã. l = 0 esconde-o, l < 0 fecha-o. */
+        @JavascriptInterface public void mapa(int x, int y, int l, int a) {
+            h.post(() -> {
+                if (isDestroyed()) return;
+                if (l > 0 && a > 0) { mapa.mostrar(x, y, l, a); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
+                else { if (l < 0) mapa.fechar(); else mapa.esconder(); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
+            });
+        }
         @JavascriptInterface public void resetTrip() { km = secs = moving = max = 0; }
+        @JavascriptInterface public String versao() { return Versao.minha(MainActivity.this).versionName; }
+        @JavascriptInterface public void procurar() { h.post(() -> MainActivity.this.procurar()); }
+        @JavascriptInterface public void atualizar() { h.post(() -> atualizarApp()); }
         @JavascriptInterface public void sys(String k) {
             Uri me = Uri.parse("package:" + getPackageName());
             switch (k) {

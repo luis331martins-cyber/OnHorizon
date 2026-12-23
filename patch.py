@@ -135,15 +135,15 @@ r("vol*260/30","Math.min(1,vol/vmax)*260")
 cut("const setVol=","const core=","")
 r('<clipPath id="ip">','<clipPath id="ca"><rect x="760" y="160" width="400" height="400" rx="80"/></clipPath><clipPath id="ip">')
 # ---- mais estilos
-r("const S=[['ios','Tipo iPhone'],['vidro','Vidro'],['classico','Clássico'],['minimo','Mínimo']];","const S=[['ios','Tipo iPhone'],['vidro','Vidro'],['classico','Clássico'],['minimo','Mínimo'],['painel','Painel'],['lateral','Lateral'],['tres','Três mostradores'],['neon','Néon']];")
-r("['s',4]","['s',8]")
-r("three?640:lo","three?440:lo"); r("three?240:lo","three?165:lo"); r("three?300+i%2*680:lo","three?44+i%4*464:lo"); r("three?130+(i>>1)*294:lo","three?150+(i>>2)*262:lo")
+r("const S=[['ios','Tipo iPhone'],['vidro','Vidro'],['classico','Clássico'],['minimo','Mínimo']];","const S=[['ios','Tipo iPhone'],['vidro','Vidro'],['classico','Clássico'],['minimo','Mínimo'],['painel','Painel'],['lateral','Lateral'],['tres','Três mostradores'],['neon','Néon'],['duplo','Dois mostradores'],['barra','Barra'],['mosaico','Mosaico'],['relogio','Relógio grande'],['norteo','Relógio e Norteo']];")
+r("['s',4]","['s',13]")
+r("three?640:lo","three?336:lo"); r("three?240:lo","three?126:lo"); r("three?300+i%2*680:lo","three?54+i%5*369:lo"); r("three?130+(i>>1)*294:lo","three?142+(i/5|0)*190:lo")
 r("function home(sk,bk,mk,op){","""// Estes estilos não usam desfoque, por isso são os mais leves para o rádio.
 const lados=mk=>[mk=='vel'?'rel':'vel',mk=='mus'?'tem':'mus'];
 function extra(sk,bk,mk,op){const now=new Date(),fr=st.day?'#fff':'#05060a',sh='class="sh"';
  const R=(x,y,w,h,q,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" ${o}/>`,P=(x,y,w,h,q=40)=>R(x,y,w,h,q,'fill="url(#g)" stroke="var(--l)" stroke-width="1.5"');
  const hora=now.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),dia=now.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
- const estados=y=>(SY.listener?ic('bell',1380,y-10,38,'t')+tx(SY.notif,1406,y,30,sh):'')+ic('sat',1484,y-10,38,'t')+tx(SY.fix?SY.sats:'Sem GPS',1512,y,30,sh)+(SY.bt?ic('bt',1674,y-10,38,'t'):'')+tx(SY.net||'Sem rede',1808,y,30,'text-anchor="end" '+sh,600)+ic('sig',1844,y-14,42,'t');
+ const estados=(y,dx=0)=>`<g transform="translate(${dx} 0)">`+(SY.listener?ic('bell',1380,y-10,38,'t')+tx(SY.notif,1406,y,30,sh):'')+ic('sat',1484,y-10,38,'t')+tx(SY.fix?SY.sats:'Sem GPS',1512,y,30,sh)+(SY.bt?ic('bt',1674,y-10,38,'t'):'')+tx(SY.net||'Sem rede',1808,y,30,'text-anchor="end" '+sh,600)+ic('sig',1844,y-14,42,'t')+'</g>';
  const pil=(k,t,i,x,y,w,z)=>btn(k,t,R(x,y,w,z,z/2,'class="f" fill="url(#g)" stroke="var(--l)" stroke-width="1.5"')+ic(i,x+42,y+z/2,36,'t')+tx(t,x+70,y+z/2+10,29,'',600));
  const voz=(x,y,w,z)=>pil('voice','Voz','mic',x,y,w,z),dn=(x,y,w,z)=>pil('day',st.day?'Noite':'Dia',st.day?'moon':'sun',x,y,w,z),pers=(x,y,w,z)=>pil('p:b','Personalizar','set',x,y,w,z);
  const est=(x,y,w,z)=>R(x,y,w,z,z/2,'fill="url(#g)" stroke="var(--l)" stroke-width="1.5"')+R(x+22,y+z/2-20,40,40,12,'fill="#0a63e6"')+tx('P',x+42,y+z/2+10,29,mw,700)+tx(park(),x+76,y+z/2+10,29);
@@ -160,18 +160,132 @@ function extra(sk,bk,mk,op){const now=new Date(),fr=st.day?'#fff':'#05060a',sh='
    +F.map((f,i)=>{const x=690+i*201.6,on=i===op;return btn('f'+i,f[1],R(x,352,182,216,40,`class="f" fill="url(#k${i})" stroke="${on?'#fff':'#ffffff55'}" stroke-width="${on?6:2}"`)+ic(f[0],x+91,440,88,'so2')+tx(f[1],x+91,534,28,mid+' class="w"',600))}).join('')+voz(690,592,200,84)+est(906,592,370,84)+dn(1294,592,230,84)+pers(1540,592,340,84)}
  else if(sk=='tres'){const l=lados(mk),d=(k,x,n,t)=>mostra(x,308,.86,disco+(n=='play'?btn('play',t,`<circle class="f" cx="960" cy="360" r="205" fill="transparent"/><g id="${mute?'':'lado1'}">${centre(k)}</g>`):`<g id="${mute?'':'lado0'}">${centre(k)}</g>`));
    h+=tx(hora,64,82,54,sh,600)+tx(dia,226,80,30,sh)+estados(80)+d(l[0],330)+(l[1]=='mus'?d('mus',1590,'play',play?'Pausa':'Tocar'):mostra(1590,308,.86,disco+`<g id="${mute?'':'lado1'}">${centre(l[1])}</g>`))+mostra(960,340,1.24,disco+c)+[0,1,2].map(i=>app(i,170+i*160,592,100)).join('')+[3,4,5].map(i=>app(i,1430+(i-3)*160,592,100)).join('')+voz(636,624,150,66)+dn(802,624,176,66)+pers(994,624,290,66)}
+ else if(sk=='duplo'||sk=='relogio'){const doca=P(340,556,1240,152,48)+[0,1,2,3,4,5].map(i=>app(i,450+i*204,616,88)).join('')+voz(40,556,276,70)+dn(40,638,276,70)+est(1604,556,276,70)+pers(1604,638,276,70);
+  if(sk=='duplo')h+=mostra(320,298,1.16,disco+`<g id="${mute?'':'lado0'}">${centre(lados(mk)[0])}</g>`)+mostra(1600,298,1.16,disco+c)+estados(74,-665)+tx(hora,X,192,112,mid+' '+sh,600)+tx(dia,X,240,30,mid+' '+sh)+P(610,272,700,254)+capa(636,298,132)+tx(cutt(T[tr][0],22),794,340,34,'',600)+tx(cutt(T[tr][1],30),794,378,26,'class="m"')+barra(794,404,488)+cmd(960,474,130,38)+doca;
+  else h+=tx(hora,56,316,330,sh+' letter-spacing="-8"',500)+tx(dia,68,392,42,sh)+estados(488,-1306)+mostra(1560,290,1.1,disco+c)+capa(640,424,104)+tx(cutt(T[tr][0],18),768,468,32,sh,600)+tx(cutt(T[tr][1],22),768,506,26,sh)+cmd(1190,476,84,36)+doca}
+ else if(sk=='barra'){h+=P(24,24,164,672,48)+tx(hora,106,86,44,mid,600)+F.map((f,i)=>{const y=156+i*96,on=i===op;return btn('f'+i,f[1],R(64,y-42,84,84,23,`class="f" fill="url(#k${i})" stroke="${on?'#fff':'#ffffff55'}" stroke-width="${on?6:2}"`)+ic(f[0],106,y,48,'so2'))}).join('')
+   +mostra(512,320,1.32,disco+c)+voz(212,628,150,68)+dn(374,628,172,68)+pers(558,628,270,68)+tx(dia,852,82,34,sh,600)+estados(82)+P(844,116,1036,262)+capa(872,144,206)+tx(cutt(T[tr][0],28),1108,190,40,'',600)+tx(cutt(T[tr][1],34),1108,232,29,'class="m"')+barra(1108,258,740)+cmd(1478,324,150,42)
+   +P(844,398,1036,298)+tempo(880,414,1)+est(1486,426,362,72)}
+ else if(sk=='norteo'){const cheio=op>=0||volOn&&!mute;
+  h+=(cheio?mostra(376,268,1.12,disco+c):estados(70,-1316)+ceu(620,70,34)+tx(hora,376,250,200,mid+' '+sh,500)+tx(now.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'long'}),64,314,31,sh)+pq(466,314)+P(40,344,672,146)+capa(58,362,110)+tx(cutt(T[tr][0],15),188,410,30,'',600)+tx(cutt(T[tr][1],19),188,446,25,'class="m"')+cmd(584,417,84,34))
+   +F.map((f,i)=>{const x=90+i*114.4,on=i===op;return btn('f'+i,f[1],R(x-46,512,92,92,25,`class="f" fill="url(#k${i})" stroke="${on?'#fff':'#ffffff55'}" stroke-width="${on?6:2}"`)+ic(f[0],x,558,52,'so2'))}).join('')
+   +voz(40,626,150,68)+dn(202,626,176,68)+pers(390,626,322,68)
+   +R(736,24,1160,672,30,`${mute?'':'id="mapa"'} fill="#23252b" stroke="var(--l)" stroke-width="1.5"`)
+   +(mute||!Rumo.mapa?`<g fill="none" stroke="#5b606c" stroke-width="14"><path d="M760 560 1180 330 1560 60M900 60 1240 420 1420 680M740 220 1870 470"/></g><path d="M1240 690 1180 330 1560 60" fill="none" stroke="#3b8cff" stroke-width="20" stroke-linejoin="round"/><circle cx="1205" cy="480" r="30" fill="#3b8cff" stroke="#fff" stroke-width="8"/>`+tx('Norteo',1316,620,54,mw,600):tx('A abrir o Norteo',1316,370,34,mw))}
+ else if(sk=='mosaico'){const Q=(x,y,w,z,f='url(#g)')=>R(x,y,w,z,10,`fill="${f}"`),B1=(k,t,x,y,w,z,b,f)=>btn(k,t,R(x,y,w,z,10,`class="f" fill="${f||'url(#g)'}"`)+b);
+  h+=Q(40,40,440,314,'var(--a)')+tx(hora,68,164,124,'class="w"',600)+tx(dia,68,214,27,'class="w"')+'<g style="--t:#fff">'+rede(84,274,'class="w"',.77)+'</g>'+tx('Parado: '+park(),68,318,27,'class="w"')
+   +Q(40,366,440,314)+capa(64,390,120)+tx(cutt(T[tr][0],15),204,440,32,'',600)+tx(cutt(T[tr][1],19),204,478,26,'class="m"')+barra(64,542,392)+cmd(260,614,124,44)+Q(492,40,640,640)+mostra(812,360,1.4,disco+c)
+   +F.map((f,i)=>{const x=1144+i%3*249.5,y=40+(i/3|0)*220,on=i===op;return btn('f'+i,f[1],R(x,y,237,208,10,`class="f" fill="url(#k${i})" ${on?'stroke="#fff" stroke-width="6"':''}`)+ic(f[0],x+118,y+84,88,'so2')+tx(f[1],x+118,y+178,29,mid+' class="w"',600))}).join('')
+   +Q(1144,480,361,200)+(wok()?ic(wx(WX.current.weather_code)[0],1212,554,88,'c')+tx(deg(WX.current.temperature_2m),1276,582,76,'',300)+tx(cutt(wx(WX.current.weather_code)[1],20),1170,646,28,'',600):ic('cloud',1212,554,88,'t')+tx('Sem meteorologia',1170,646,28,'',600))
+   +B1('p:b','Personalizar',1517,480,363,94,ic('set',1570,527,42,'t')+tx('Personalizar',1608,538,31,'',600))+B1('day',st.day?'Noite':'Dia',1517,586,175.5,94,ic(st.day?'moon':'sun',1558,633,38,'t')+tx(st.day?'Noite':'Dia',1590,643,28,'',600))+B1('voice','Voz',1704.5,586,175.5,94,ic('mic',1746,633,38,'t')+tx('Voz',1778,643,28,'',600))}
  else{const g=(d,q=1)=>[[22,.10],[12,.22],[4,1]].map(([w,o])=>`<path d="${d}" fill="none" stroke="var(--a)" stroke-width="${w*q}" opacity="${o}"/>`).join(''),anel=r=>`M${960-r} 360a${r} ${r} 0 1 1 ${2*r} 0a${r} ${r} 0 1 1 ${-2*r} 0Z`;
    h+=rc(-2000,-1500,6000,4000,fr,`opacity="${st.day?.6:.62}"`)+tx(hora,X,92,60,mid+' '+sh,600)+tx(dia,64,80,30,sh)+estados(80);
    F.forEach((f,i)=>{const L=i<3,y=122+i%3*152,x=L?48:1322,on=i===op,q=L?544:1376,z=63,d=`M${x+z} ${y}h${550-2*z}a${z} ${z} 0 0 1 0 ${2*z}h${2*z-550}a${z} ${z} 0 0 1 0 ${-2*z}Z`;
     h+=btn('f'+i,f[1],`<path class="f" d="${d}" fill="${fr}" opacity="${on?.95:.6}"/>${g(d,on?1.5:.8)}${ic(f[0],L?x+478:x+72,y+63,66,'c')}${tx(f[1],L?x+52:x+498,y+60,38,L?'':'text-anchor="end"',600)}${tx(i==2&&SY.media?cutt(T[tr][0],20):f[2],L?x+52:x+498,y+96,25,'class="m" '+(L?'':'text-anchor="end"'))}`)});
    h+=`<circle cx="960" cy="360" r="222" fill="url(#q)"/>`+g(anel(222),1.6)+c+cmd(960,650,130,42)+voz(48,602,170,78)+est(234,602,364,78)+dn(1322,602,210,78)+pers(1548,602,324,78)}
  return h}
-function home(sk,bk,mk,op){if(['painel','lateral','tres','neon'].includes(sk))return extra(sk,bk,mk,op);""")
-r("c:Math.abs(x)<210}","c:dn0=='mid'||S[st.s][0]!='lateral'&&Math.abs(x)<210}"); r("dn={k:keyAt(e),x:e.clientX","dn0=keyAt(e);dn={k:dn0,x:e.clientX"); r("let dn=null,ht;","let dn=null,dn0='',ht;")
-r("e.innerHTML=centre(M[st.m][0])};","e.innerHTML=centre(M[st.m][0]);if(S[st.s][0]=='tres'&&!panel)lados(M[st.m][0]).forEach((k,i)=>{const e=$('lado'+i);if(e)e.innerHTML=centre(k)})};")
-r("M[st.m][0]=='via')mini()","M[st.m][0]=='via'||S[st.s][0]=='tres')mini()")
+function home(sk,bk,mk,op){if(['painel','lateral','tres','neon','duplo','barra','mosaico','relogio','norteo'].includes(sk))return extra(sk,bk,mk,op);""")
+r("c:Math.abs(x)<210}","c:dn0=='mid'||!['lateral','duplo','barra','mosaico','relogio','norteo'].includes(S[st.s][0])&&Math.abs(x)<210}"); r("dn={k:keyAt(e),x:e.clientX","dn0=keyAt(e);dn={k:dn0,x:e.clientX"); r("let dn=null,ht;","let dn=null,dn0='',ht;")
+r("e.innerHTML=centre(M[st.m][0])};","e.innerHTML=centre(M[st.m][0]);if(['tres','duplo'].includes(S[st.s][0])&&!panel)lados(M[st.m][0]).forEach((k,i)=>{const e=$('lado'+i);if(e)e.innerHTML=centre(k)})};")
+r("M[st.m][0]=='via')mini()","M[st.m][0]=='via'||['tres','duplo'].includes(S[st.s][0]))mini()")
+# ---- definições e atualizar, como nas outras apps
+r("['y','Sistema']]","['y','Definições']]"); s=s.replace("no menu Sistema","nas Definições")
+i=s.index(" return [['home','Ecrã principal'"); j=s.index("\nfunction drawer()")
+s=s[:i]+"""const li=(k,t,d,b,i,on)=>{const x=x0+(i%2)*924,y=140+(i>>1)*124;return btn(k,t+', '+b,`<rect class="f" x="${x}" y="${y}" width="908" height="108" rx="26" fill="url(#g)" stroke="var(--l)"/>${tx(t,x+34,y+48,32,'',600)}${tx(cutt(d,48),x+34,y+84,25,'class="m"')}<rect x="${x+686}" y="${y+22}" width="196" height="64" rx="32" fill="${on?'var(--l)':'var(--a)'}"/>${tx(b,x+784,y+65,28,on?mid:mw,600)}`)};
+ const q=Sinc.quem();return li('atualizar','OnDash '+VER,VMSG||(VNOVA?'Há uma versão nova: '+VNOVA:'Procurar uma versão nova'),'Atualizar',0,!VNOVA)+li('conta','Conta e iPhone',q?'Ligado como '+q:'A mesma conta do Norteo e do Alô',q?'Abrir':'Entrar',1,!!q)
+ +[['home','Ecrã principal','Abrir ao ligar o rádio e no botão Home'],['listener','Música e notificações','Mostrar e controlar a música'],['overlay','Volume sobre outras apps','Também quando estás no Waze'],['gps','Localização','Velocidade, bússola, viagem e tempo']].map(([k,t,d],i)=>li('s:'+k,t,d,SY[k]?'Ativo':'Ativar',i+2,SY[k])).join('')
+ +[['d1','Diagnóstico'],['s:settings','Definições do rádio'],['trip','Repor viagem']].map(([k,t],i)=>btn(k,t,`<rect class="f" x="${x0+i*616}" y="548" width="600" height="94" rx="26" fill="url(#g)" stroke="var(--l)"/>${tx(t,x0+300+i*616,606,32,mid,600)}`)).join('')}"""+s[j:]
+r("const DG=()=>","""// versão nova: o balão avisa; "Agora não" cala-o para essa versão
+let VNOVA='',VMSG='',calada='';const VER=Rumo.versao?Rumo.versao():'';
+const VT={procurar:'A procurar',descarregar:'A descarregar',igual:'Já tens a versão mais recente',falhou:'Sem ligação. Tenta daqui a uns minutos.',recusada:'O rádio recusou. Instala pela página do OnDash.',autorizar:'Autoriza o OnDash a instalar e volta atrás',semmenu:'Falta autorizar apps desconhecidas no rádio',parado:'',nova:''};
+window.onVersao=(e,n)=>{if(!(e in VT))return;if(n)VNOVA=n;if(e=='igual')VNOVA='';VMSG=VT[e];balao();if(panel=='y')draw()};
+function balao(){const b=$('nova');b.hidden=!VNOVA||calada==VNOVA||!!panel;b.style.left=S[st.s][0]=='norteo'?'19.6%':'';$('nova-t').textContent=VMSG||'OnDash '+VNOVA+'. Demora só uns segundos.';$('nova-s').disabled=VMSG==VT.procurar||VMSG==VT.descarregar}
+const DG=()=>""")
+r(" else if(k=='pg+')"," else if(k=='atualizar'){if(Rumo.atualizar)Rumo.atualizar()}\n else if(k=='pg+')")
+r('<input id="ph"','<div id="nova" role="status" hidden><b>Há uma versão nova</b><span id="nova-t"></span><div><button id="nova-s">Atualizar</button><button id="nova-n">Agora não</button></div></div><input id="ph"')
+r(".mute{pointer-events:none}","""#nova{position:fixed;z-index:1;top:3vh;left:50%;width:29.2vw;margin-left:-14.6vw;padding:1.2vw 1.4vw;border-radius:1.6vw;background:var(--a);color:#fff;box-shadow:0 12px 40px #0009;font-size:1.3vw;line-height:1.3}#nova[hidden]{display:none}#nova b{display:block;font-size:1.6vw}#nova div{margin-top:.8vw;display:flex}
+#nova button{flex:1;height:3.4vw;border-radius:1.7vw;font:600 1.35vw Saira,sans-serif;color:#fff;background:none;border:2px solid #fff;margin:0}#nova #nova-s{background:#fff;color:#111;margin-right:12px}
+.mute{pointer-events:none}""")
+r("function goHome(){closeAll();draw()}","function goHome(){closeAll();draw();balao()}")
+r("setTimeout(refresh,400)}draw()}","setTimeout(refresh,400)}draw();balao()}")
+r('y+H+(lo?31:42)','y+H+(lo?31:three?37:42)')
+# o Norteo é uma página à parte, posta por cima deste retângulo
+r("let sig='';","""let lugar='';
+function porMapa(){if(!Rumo.mapa)return;const e=$('mapa'),usa=S[st.s][0]=='norteo';let q=usa?[0,0,0,0]:[0,0,-1,0];
+ if(e&&!panel&&$('cx').hidden){const b=e.getBoundingClientRect(),d=devicePixelRatio||1;q=[b.left*d,b.top*d,b.width*d,b.height*d].map(Math.round)}
+ const n=q.join();if(n!=lugar){lugar=n;Rumo.mapa(q[0],q[1],q[2],q[3])}}
+addEventListener('resize',()=>setTimeout(porMapa,300));let sig='';""")
+r('e&&e.focus()}}\nlet tm;','e&&e.focus()}porMapa()}\nlet tm;')
+r('(toast?`<g class="mute">','(toast?`<g class="mute"${S[st.s][0]==\'norteo\'&&!panel?\' transform="translate(-584 0)"\':\'\'}>')
+# ---- mais fundos (a foto fica no lugar 7, que já está guardado nos rádios)
+r("['foto','A tua foto']]","['foto','A tua foto'],['aurora','Aurora boreal'],['dunas','Dunas'],['floresta','Floresta'],['espaco','Espaço'],['tunel','Túnel'],['ondas','Ondas'],['couro','Couro'],['degrade','Degradê'],['chuva','Chuva no vidro'],['circuito','Pista'],['ponte','Ponte'],['neve','Neve'],['tropical','Praia'],['retro','Retro'],['madeira','Madeira'],['preto','Liso']]")
+r("['b',8]","['b',24]")
+r(" else if(k=='carbono')",""" else if(k=='aurora'){const q=rnd(41);h=rc(0,0,1920,720,`url(#${d?'aud':'aun'})`)+(d?'':Array.from({length:130},()=>`<circle cx="${q()*1920|0}" cy="${q()*460|0}" r="${(q()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(q()*.6+.2).toFixed(2)}"/>`).join(''));
+  [[120,'#3df0a0',.5],[190,'#2bd4c4',.4],[70,'#9a6bff',.38]].forEach(([y,c,o],j)=>{for(let i=0;i<64;i++){const x=i*31-20,t=y+j*40+Math.sin(i/7+j*2)*70,l=150+Math.sin(i/3.1+j)*60;h+=`<path d="M${x} ${t+l|0}L${x+26} ${t-l|0}h34L${x+36} ${t+l|0}Z" fill="${c}" opacity="${(o*(d?.5:1)*(.16+.12*Math.sin(i/2.3+j))).toFixed(3)}"/>`}});
+  h+=`<path d="M0 560 220 470 400 540 640 430 860 540 1100 450 1330 550 1560 440 1760 530 1920 480V720H0Z" fill="${d?'#8fa9bd':'#0d1a2c'}"/><path d="M0 640 300 570 620 640 980 580 1360 650 1700 585 1920 630V720H0Z" fill="${d?'#6f8ca3':'#070f1b'}"/>`}
+ else if(k=='dunas')h=rc(0,0,1920,720,`url(#${d?'dud':'dun'})`)+`<circle cx="1440" cy="190" r="72" fill="${d?'#fff6df':'#ffe3b0'}" opacity=".95"/>`+[['M0 430Q360 330 760 440T1500 400T1920 430V720H0Z','#d98a55','#7a3a3c'],['M0 520Q420 390 900 520Q1300 620 1920 470V720H0Z','#c87443','#5a2734'],['M0 610Q300 560 700 620Q1220 700 1920 570V720H0Z','#ad5c35','#3b1a28']].map(([p,a,b])=>`<path d="${p}" fill="${d?a:b}"/>`).join('')+`<path d="M900 520Q1300 620 1920 470V500Q1300 660 900 520Z" fill="#000" opacity=".16"/><path d="M0 520Q420 390 900 520Q520 440 0 560Z" fill="#fff" opacity=".10"/>`;
+ else if(k=='floresta'){const q=rnd(9);h=rc(0,0,1920,720,`url(#${d?'fod':'fon'})`);[[330,.55,'#7fa79a','#1f4038'],[430,.8,'#5b8a7a','#15302a'],[560,1.15,'#3c6a5a','#0b1c18']].forEach(([y,e,a,b],j)=>{const c=d?a:b;let p='';for(let x=-40;x<1960;x+=(46+q()*34)*e){const l=(150+q()*110)*e,w=34*e;let g=`M${x|0} ${y-l|0}`;for(let i=1;i<=4;i++)g+=`L${x+w*i/4|0} ${y-l+l*i/4|0}L${x+w*i/7|0} ${y-l+l*i/4-4|0}`;for(let i=4;i>=1;i--)g+=`L${x-w*i/7|0} ${y-l+l*i/4-4|0}L${x-w*i/4|0} ${y-l+l*i/4|0}`;p+=g+'Z'}
+   h+=`<path d="${p}" fill="${c}"/>`+rc(0,y-6,1920,720-y+6,c)+rc(0,y-140,1920,300,'url(#nv)',`opacity="${j<2?.5:.15}"`)})}
+ else if(k=='espaco'){const q=rnd(77);h=rc(0,0,1920,720,d?'#cdd6ea':'#05060f')+[[420,260,620,'#6a3df0'],[1420,430,640,'#1f7bff'],[1000,120,460,'#ff4f8b']].map(([x,y,l,c],i)=>`<radialGradient id="nb${i}"><stop stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${l}" ry="${l*.62}" fill="url(#nb${i})"/>`).join('')+Array.from({length:260},()=>`<circle cx="${q()*1920|0}" cy="${q()*720|0}" r="${(q()*q()*2.6+.4).toFixed(1)}" fill="#fff" opacity="${(q()*.8+.2).toFixed(2)}"/>`).join('')+`<circle cx="1640" cy="640" r="260" fill="url(#pl)"/><path d="M1290 700Q1640 560 1990 560" fill="none" stroke="#fff" stroke-width="10" opacity=".22"/>`}
+ else if(k=='tunel'){h=rc(0,0,1920,720,d?'#e4e8ee':'#07080c');for(let i=0;i<11;i++){const z=Math.pow(1.42,i)*22,o=.12+i*.05;h+=`<path d="M${960-z*1.5|0} ${330+z*.62|0}V${330-z*.1|0}A${z*1.5|0} ${z*.9|0} 0 0 1 ${960+z*1.5|0} ${330-z*.1|0}V${330+z*.62|0}" fill="none" stroke="${i%2?'var(--a)':d?'#7f8796':'#dfe5f2'}" stroke-width="${(1+i*1.1).toFixed(1)}" opacity="${o.toFixed(2)}"/>`}h+=`<path d="M927 344 -300 720H2220L993 344Z" fill="${d?'#b8bec9':'#101218'}"/><path d="M956 350 900 720H1020L964 350Z" fill="var(--a)" opacity=".5"/>`}
+ else if(k=='ondas'){h=rc(0,0,1920,720,d?'#edf0f5':'#0a0b11');for(let i=0;i<9;i++){const y=150+i*62,a=90-i*6;h+=`<path d="M0 ${y}C320 ${y-a} 560 ${y+a} 960 ${y}S1600 ${y-a*1.3|0} 1920 ${y+a*.6|0}V720H0Z" fill="${i%2?'var(--d)':'var(--a)'}" opacity="${d?.10:.13}"/>`}}
+ else if(k=='couro')h=rc(0,0,1920,720,`url(#${d?'cod':'con'})`)+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*274} 0V720" stroke="#000" stroke-width="7" opacity=".34"/><path d="M${i*274-12} 0V720M${i*274+12} 0V720" stroke="${d?'#fff':'#d9b48f'}" stroke-width="3" stroke-dasharray="17 11" opacity=".5"/>`).join('')+rc(0,0,1920,720,'url(#v)');
+ else if(k=='degrade')h=rc(0,0,1920,720,d?'#f3f4f8':'#0b0c12')+['0 0 1100 var(--a)','1920 720 1150 var(--d)','1500 0 760 var(--a)'].map((t,i)=>{const[x,y,l,c]=t.split(' ');return`<radialGradient id="dg${i}"><stop stop-color="${c}" stop-opacity="${i==2?.35:.8}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${x}" cy="${y}" r="${l}" fill="url(#dg${i})"/>`}).join('');
+ else if(k=='chuva'){const q=rnd(23);h=rc(0,0,1920,720,`url(#${d?'chd':'chn'})`)+Array.from({length:34},()=>{const c=['#ffb347','#ff5a4d','#ffe2a8','#6fb6ff'][q()*4|0];return`<circle cx="${q()*1920|0}" cy="${260+q()*330|0}" r="${26+q()*58|0}" fill="${c}" opacity="${(d?.14:.12)+q()*.16}"/>`}).join('')+Array.from({length:150},()=>{const x=q()*1920|0,y=q()*720|0,z=(2+q()*q()*9).toFixed(1);return`<ellipse cx="${x}" cy="${y}" rx="${z}" ry="${(z*1.25).toFixed(1)}" fill="#fff" opacity="${(.14+q()*.22).toFixed(2)}"/>`}).join('')+Array.from({length:16},()=>`<path d="M${q()*1920|0} ${q()*300|0}v${120+q()*240|0}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".10"/>`).join('')}
+ else if(k=='circuito')h=rc(0,0,1920,720,d?'#cfd6dd':'#0e1116')+['#000|230|.16',(d?'#4c525c':'#23272f')+'|200|1'].map(t=>{const[c,w,o]=t.split('|');return`<path d="M-80 560C360 700 420 180 860 260S1240 640 1560 470 1700 60 2040 120" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`}).join('')+`<path d="M-80 560C360 700 420 180 860 260S1240 640 1560 470 1700 60 2040 120" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="46 40" opacity=".5"/>`+[-106,106].map(o=>`<g transform="translate(0 ${o})"><path d="M-80 560C360 700 420 180 860 260S1240 640 1560 470 1700 60 2040 120" fill="none" stroke="#fff" stroke-width="16" opacity=".75"/><path d="M-80 560C360 700 420 180 860 260S1240 640 1560 470 1700 60 2040 120" fill="none" stroke="var(--a)" stroke-width="16" stroke-dasharray="40 40"/></g>`).join('');
+ else if(k=='ponte'){const c=d?'#8a3b32':'#b5493b',y=x=>x<560?200+(x-560)*(x-560)/900:x>1360?200+(x-1360)*(x-1360)/900:200+(.25-Math.pow((x-960)/800,2))*4*250;h=rc(0,0,1920,720,`url(#${d?'ptd':'ptn'})`)+`<path d="M0 520 260 470 520 505 820 480 1200 510 1520 465 1920 500V720H0Z" fill="${d?'#8fa7b8':'#141a33'}"/>`+rc(0,560,1920,160,d?'#6f9ab5':'#0d1430');let p='',v='';for(let x=0;x<=1920;x+=40){const t=Math.min(500,y(x));p+=(x?'L':'M')+x+' '+(t|0);v+=`M${x} ${t|0}V500`}h+=`<path d="${v}" stroke="${c}" stroke-width="3" opacity=".7"/><path d="${p}" fill="none" stroke="${c}" stroke-width="9"/>`+[560,1360].map(x=>rc(x-26,170,14,430,c)+rc(x+12,170,14,430,c)+[190,290,390].map(t=>rc(x-26,t,52,14,c)).join('')).join('')+rc(0,498,1920,16,c)}
+ else if(k=='neve'){const q=rnd(61);h=rc(0,0,1920,720,`url(#${d?'ned':'nen'})`)+`<path d="M0 470 260 250 420 370 700 130 960 400 1180 240 1420 420 1660 200 1920 400V720H0Z" fill="${d?'#9fb8cf':'#3b5272'}"/><path d="M700 130 590 226 650 214 700 256 748 212 806 240ZM260 250 178 320 236 308 276 338 344 312ZM1660 200 1560 284 1622 270 1668 306 1712 268 1776 290ZM1180 240 1106 302 1160 292 1196 318 1254 295Z" fill="#fff" opacity="${d?1:.85}"/><path d="M0 560Q420 470 900 560T1920 530V720H0Z" fill="${d?'#f4f8fc':'#8ba3c0'}"/><path d="M0 640Q560 560 1100 630T1920 610V720H0Z" fill="${d?'#fff':'#b4c6da'}"/>`+Array.from({length:130},()=>`<circle cx="${q()*1920|0}" cy="${q()*720|0}" r="${(1.5+q()*4).toFixed(1)}" fill="#fff" opacity="${(.3+q()*.6).toFixed(2)}"/>`).join('')}
+ else if(k=='tropical'){const pm=(x,y,z,v)=>`<g transform="translate(${x} ${y}) scale(${v*z} ${z})" fill="${d?'#1f4a3d':'#140d22'}"><path d="M-8 0Q-30-190 30-360L46-354Q-4-190 16 0Z"/>${[-168,-140,-100,-62,-28,2,28,176].map(a=>`<path transform="translate(38 -356) rotate(${a})" d="M0 0Q90-54 196 12Q90-14 0 0Z"/>`).join('')}</g>`;h=rc(0,0,1920,720,`url(#${d?'trd':'trn'})`)+`<circle cx="1180" cy="440" r="96" fill="#ffe6b0"/>`+rc(0,440,1920,280,d?'#2f9fb8':'#2a2458')+Array.from({length:14},(_,i)=>rc(1180-(100-i*4),452+i*13,200-i*8,4,'#ffe6b0','opacity=".45"')).join('')+`<path d="M0 650Q480 570 1000 660T1920 630V720H0Z" fill="${d?'#f0d9a8':'#1b1230'}"/>`+pm(250,690,1.25,1)+pm(420,700,.9,-1)+pm(1700,690,1.15,-1)}
+ else if(k=='retro'){h=rc(0,0,1920,720,`url(#${d?'red':'ren'})`)+`<circle cx="960" cy="330" r="230" fill="url(#sl)"/>`+[0,1,2,3,4].map(i=>rc(700,300+i*30,520,5+i*3,d?'#e9a8c6':'#3a1052')).join('')+rc(0,440,1920,280,d?'#c9b6e6':'#12061f');let p='';for(let i=-16;i<=16;i++)p+=`M${960+i*40} 440L${960+i*210} 720`;for(let i=0;i<9;i++)p+=`M0 ${440+i*i*4.4|0}H1920`;h+=`<path d="${p}" stroke="${d?'#8a3fae':'#ff4fc3'}" stroke-width="2.5" opacity=".75"/>`}
+ else if(k=='madeira'){const q=rnd(15);h=rc(0,0,1920,720,`url(#${d?'mad':'man'})`);for(let i=0;i<46;i++){const y=q()*740|0,a=q()*26-13;h+=`<path d="M0 ${y}C500 ${y+a|0} 900 ${y-a*1.6|0} 1920 ${y+a*.7|0}" fill="none" stroke="${q()>.5?'#000':'#ffd9a8'}" stroke-width="${(1+q()*5).toFixed(1)}" opacity="${(.05+q()*.13).toFixed(2)}"/>`}h+=[180,360,540].map(y=>rc(0,y,1920,3,'#000','opacity=".3"')).join('')+rc(0,0,1920,720,'url(#v)')}
+ else if(k=='preto')h=rc(0,0,1920,720,d?'#fff':'#000');
+ else if(k=='carbono')""")
+r("+lg('dk','#0000','#000000d9')","+lg('dk','#0000','#000000d9')+lg('chn','#0a101c','#17233a','#0b111d')+lg('chd','#a9b8c8','#c9d5df','#dfe6ec')+lg('ptn','#141a3c','#5a3563','#e07a56')+lg('ptd','#a7cbe6','#dfeaf0','#f6e6d2')+lg('nen','#101b33','#2f4a70','#7c97b8')+lg('ned','#8fbde2','#cfe3f2','#eef5fa')+lg('trn','#2a1a5e','#b8406f','#ff9a5a')+lg('trd','#7fd0ea','#bfe9ee','#fbe6bd')+lg('ren','#1a0838','#5a1a70','#e0407f')+lg('red','#d8c3f0','#f4c6dc','#fbdcc4')+lg('sl','#ffe26a','#ff5a8a')+lg('man','#4a2a16','#3a1f10','#2a150a')+lg('mad','#c99a68','#b98556','#a87447')+lg('aun','#050a1c','#0c2440','#13405a')+lg('aud','#a9c8e8','#d9ecf5','#eef6fa')+lg('dun','#2b1738','#8c3f4c','#e08a55')+lg('dud','#8cc3ea','#f3e3c8','#f7cf9b')+lg('fon','#0d1a24','#24453f','#2f5a4e')+lg('fod','#cfe3e6','#e6f1ee','#f2f7f4')+lg('nv','#fff0',st.day?'#ffffffb0':'#9fc4b833','#fff0')+lg('con','#4a2d1c','#38200f','#241308')+lg('cod','#d9b48c','#c79c70','#b0845a')+`<radialGradient id=\"pl\" cx=\".35\" cy=\".25\" r=\".9\"><stop stop-color=\"#8fb7ff\"/><stop offset=\".5\" stop-color=\"#3558b8\"/><stop offset=\"1\" stop-color=\"#0a1030\"/></radialGradient>`")
+# menu dos fundos: seis por fila
+r("panel=='s',lo=panel=='l',ce=","panel=='s',fu=panel=='b',lo=panel=='l',ce=")
+r('W=three?336:lo','W=three?336:fu?288:lo'); r('H=three?126:lo','H=three?126:fu?98:lo'); r('xx=three?54+i%5*369:lo','xx=three?54+i%5*369:fu?44+i%6*308.8:lo'); r('y=three?142+(i/5|0)*190:lo','y=three?142+(i/5|0)*190:fu?124+(i/6|0)*146:lo'); r('lo?31:three?37:42','lo||fu?31:three?37:42')
+# ---- letra
+r('st={l:0,b:0,m:0,s:0,c:0,day:false}','st={l:0,b:0,m:0,s:0,c:0,f:0,day:false}')
+r("const tx=(t,x,y,z,o='',w=500)=>`<text x=\"${x}\" y=\"${y}\" font-size=\"${z}\"","""// nome, tipo de letra e ajuste de tamanho, para as letras mais largas caberem nos mesmos sítios
+const LT=[['De origem','Saira',1],['Redonda','Nunito',.97],['Moderna','Montserrat',.87],['Desportiva','Exo',.96],['Digital','Orbitron',.78],['Estreita','Oswald',1.02],['Elegante','Playfair',.96],['Técnica','JBMono',.82]];let fz=1;
+const letra=()=>{fz=LT[st.f][2];document.documentElement.style.setProperty('--fl',LT[st.f][1]+',Saira,Roboto,sans-serif')};
+const tx=(t,x,y,z,o='',w=500)=>`<text x="${x}" y="${y}" font-size="${+(z*fz).toFixed(1)}\"""")
+r('<g style="font-family:-apple-system,BlinkMacSystemFont,Inter,Saira,Roboto,sans-serif">','<g${st.f?\'\':\' style="font-family:-apple-system,BlinkMacSystemFont,Inter,Saira,Roboto,sans-serif"\'}>')
+r("['s',13]","['s',13],['f',8]")
+r("function draw(){","function draw(){letra();")
+r("['c','Cor'],['y','Definições']],L={b:B,m:M,l:LG,s:S,c:C}[panel];","['c','Cor'],['f','Letra'],['y','Definições']],L={b:B,m:M,l:LG,s:S,c:C,f:LT}[panel];")
+r(" L.forEach((x,i)=>{const three=panel=='s'",""" if(panel=='f')return h+LT.map((x,i)=>{const X0=44+i%4*464,y=140+(i>>2)*270,on=st.f==i;return btn('o'+i,x[0],`<rect class="f" x="${X0}" y="${y}" width="440" height="238" rx="26" fill="url(#g)" stroke="${on?'var(--a)':'var(--l)'}" stroke-width="${on?10:2}"/><g style="font-family:${x[1]},Saira"><text x="${X0+220}" y="${y+112}" font-size="${96*x[2]}" font-weight="600" ${mid}>12:48</text><text x="${X0+220}" y="${y+158}" font-size="${30*x[2]}" font-weight="500" ${mid}>Navegação</text></g>`+`<text x="${X0+220}" y="${y+210}" font-size="28" font-weight="${on?700:500}" style="font-family:Saira" ${mid}>${x[0]+(on?', em uso':'')}</text>`)}).join('');
+ L.forEach((x,i)=>{const three=panel=='s'""")
+r("font:16px/1.5 Saira,","font:16px/1.5 var(--fl,Saira),")
+r("<style>\n@font-face","<style>\n@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Montserrat;src:url(montserrat.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Exo;src:url(exo.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Orbitron;src:url(orbitron.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Oswald;src:url(oswald.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Playfair;src:url(playfair.woff2) format('woff2');font-weight:100 900}@font-face{font-family:JBMono;src:url(mono.woff2) format('woff2');font-weight:100 900}\n@font-face")
+# ---- símbolos em cima, iguais em todos os estilos: avisos, GPS, Bluetooth, Wi-Fi e rede. Os desligados ficam apagados
+r("const LT=","""const op=(v,i)=>v>=i?1:.28,sg=(x,y,z,b)=>`<g transform="translate(${x-z/2} ${y-z/2}) scale(${z/24})" fill="none" stroke="var(--t)" stroke-width="2.6" stroke-linecap="round">${b}</g>`;
+const leque=(x,y,z,v)=>sg(x,y,z,`<circle cx="12" cy="19" r="1.2" fill="var(--t)" stroke-width="1.4" opacity="${op(v,0)}"/>`+['M8.600 15.400a4.800 4.800 0 0 1 6.800 0','M5.400 11.900a9.300 9.300 0 0 1 13.200 0','M2.200 8.400a13.800 13.800 0 0 1 19.600 0'].map((d,i)=>`<path d="${d}" opacity="${op(v,i+2)}"/>`).join(''));
+const barras=(x,y,z,v)=>sg(x,y,z,[3,7,11,16].map((l,i)=>`<path d="M${4+i*5.3} 20v-${l}" opacity="${op(v,i+1)}"/>`).join(''));
+const rede=(x,y,o='class="sh"',q=1)=>`<g transform="translate(${x} ${y}) scale(${q})">${ic('bell',0,-10,38,'t')+tx(SY.listener?SY.notif:'--',26,0,30,o)+ic('sat',104,-10,38,'t')+tx(SY.fix?SY.sats:'--',132,0,30,o)}<g opacity="${SY.bt?1:.28}">${ic('bt',232,-10,38,'t')}</g>${leque(300,-13,42,SY.wifi===undefined?-1:SY.wifi)+tx(SY.tipo||'',428,0,30,'text-anchor="end" '+o,600)+barras(462,-13,42,SY.movel===undefined?-1:SY.movel)}</g>`;
+const ceu=(x,y,z,o='class="sh"')=>wok()?ic(wx(WX.current.weather_code)[0],x,y-z*.36,z*1.35,'c')+tx(deg(WX.current.temperature_2m),x+z*.95,y,z,o,600):'';
+const pq=(x,y,o='class="sh"')=>`<rect x="${x}" y="${y-30}" width="40" height="40" rx="12" fill="#0a63e6"/>`+tx('P',x+20,y,29,mw,700)+tx(park(),x+52,y,29,o);
+const LT=""")
+def corta(a,b,n):
+    global s
+    assert s.count(a)==1,(s.count(a),a); i=s.index(a); j=s.index(b,i); s=s[:i]+n+s[j:]
+corta("(SY.listener?ic('bell',1380,70,38,'t')",";\n","rede(1380,80)")
+corta("`<g transform=\"translate(${dx} 0)\">`+(SY.listener",";\n","rede(1380+dx,y)")
+corta("pill(40,460)+ic('sig'",";\n","pill(40,520)+rede(74,85,'')+pill(1474,406)+(wok()?ceu(1524,85,30,'')+tx(cutt(wx(WX.current.weather_code)[1],16),1622,85,28,'class=\"m\"'):tx('Sem meteorologia',1510,85,28,'class=\"m\"'))")
+# o que faltava em cada estilo: tempo e P
+r("+d(l[0],330)+","+pq(680,82)+ceu(1220,82,34)+d(l[0],330)+")
+r("estados(74,-665)+","estados(74,-665)+ceu(1196,186,40)+")
+r("estados(488,-1306)+","estados(488,-1306)+ceu(1010,390,60)+")
+r("+tx(dia,64,80,30,sh)+estados(80);","+tx(dia,64,80,30,sh)+estados(80)+ceu(1220,80,32);")
+# ---- cor dos botões
+r("+K.map(","+(IC[st.i][1]||K).map(")
+r("const LT=","const IC=[['Várias cores'],['Cor do tema',Array(6).fill(['var(--a)','var(--d)'])],['Discretos',Array(6).fill(['#4b505c','#292c35'])]];\nconst LT=")
+r("c:0,f:0,day","c:0,f:0,i:0,day"); r("['f',8]","['f',8],['i',3]")
+r("ce?350:440,H=","ce?350:440,co=panel=='c',H="); r("lo?98:212,xx","lo?98:co?150:212,xx"); r(":134+(i/(ce?5:4)|0)*284",":co?130+(i/4|0)*212:134+(i/(ce?5:4)|0)*284")
+r(" return h}\nconst DG"," if(panel=='c')h+=tx('Botões das apps',44,612,30,'',600)+IC.map((x,i)=>btn('i'+i,x[0],`<rect class=\"f\" x=\"${330+i*520}\" y=\"562\" width=\"500\" height=\"84\" rx=\"26\" fill=\"url(#g)\" stroke=\"${st.i==i?'var(--a)':'var(--l)'}\" stroke-width=\"${st.i==i?8:2}\"/>`+(x[1]||K).slice(0,3).map((c,j)=>`<linearGradient id=\"b${i}${j}\" x2=\"0\" y2=\"1\"><stop stop-color=\"${c[0]}\"/><stop offset=\"1\" stop-color=\"${c[1]}\"/></linearGradient><rect x=\"${352+i*520+j*56}\" y=\"580\" width=\"48\" height=\"48\" rx=\"14\" fill=\"url(#b${i}${j})\"/>`).join('')+tx(x[0],536+i*520,614,29,'',600))).join('');\n return h}\nconst DG") if " return h}\nconst DG" in s else r(" return h}\n// versão nova"," if(panel=='c')h+=tx('Botões das apps',44,612,30,'',600)+IC.map((x,i)=>btn('i'+i,x[0],`<rect class=\"f\" x=\"${330+i*520}\" y=\"562\" width=\"500\" height=\"84\" rx=\"26\" fill=\"url(#g)\" stroke=\"${st.i==i?'var(--a)':'var(--l)'}\" stroke-width=\"${st.i==i?8:2}\"/>`+(x[1]||K).slice(0,3).map((c,j)=>`<linearGradient id=\"b${i}${j}\" x2=\"0\" y2=\"1\"><stop stop-color=\"${c[0]}\"/><stop offset=\"1\" stop-color=\"${c[1]}\"/></linearGradient><rect x=\"${352+i*520+j*56}\" y=\"580\" width=\"48\" height=\"48\" rx=\"14\" fill=\"url(#b${i}${j})\"/>`).join('')+tx(x[0],536+i*520,614,29,'',600))).join('');\n return h}\n// versão nova")
+r(" else if(k=='pg+')"," else if(k[0]=='i'){st.i=+k[1];save()}\n else if(k=='pg+')")
 # conta e iPhone
-COMUM="""const NOMES={fundo:['b',B,0],centro:['m',M,0],marca:['l',LG,0],estilo:['s',S,0],cor:['c',C,2]};let fotoV=get('fotoV',foto?1:0),logoV=get('logoV',logo?1:0);
+COMUM="""const NOMES={fundo:['b',B,0],centro:['m',M,0],marca:['l',LG,0],estilo:['s',S,0],cor:['c',C,2],letra:['f',LT,0],botoes:['i',IC,0]};let fotoV=get('fotoV',foto?1:0),logoV=get('logoV',logo?1:0);
 const valores=()=>{const r={dia:st.day,foto:fotoV,logo:logoV,atalhos:slots&&JSON.parse(JSON.stringify(slots))};for(const k in NOMES){const[a,l,i]=NOMES[k];r[k]=l[st[a]][i]}return r};
 const aplicar=n=>{for(const k in n){const v=n[k];if(NOMES[k]){const[a,l,i]=NOMES[k],j=l.findIndex(x=>x[i]===v);if(j>=0)st[a]=j}else if(k=='dia')st.day=!!v;else if(k=='atalhos'&&Array.isArray(v)&&v.length==7&&v.every((g,i)=>i==5||Array.isArray(g)&&g.length==4&&g.every(c=>typeof c=='string'))){slots=JSON.parse(JSON.stringify(v));put('slots',slots)}}save();draw()};
 const porImagem=(k,v,d)=>{if(typeof d!='string'||!/^data:image\\/(png|jpeg);base64,[A-Za-z0-9+\\/=]+$/.test(d)||!put(k,d))return false;put(k+'V',v);if(k=='foto'){foto=d;fotoV=v}else{logo=d;logoV=v}bgk='';draw();return true};
@@ -181,9 +295,6 @@ r("let bgk='';\n","let bgk='';\n"+COMUM)
 r("put('slots',slots);const g=pick[0]","put('slots',slots);Sinc.avisar();const g=pick[0]")
 cut("const q=Math.min(1,(a=='foto'","im.onerror","""URL.revokeObjectURL(u);const v=Date.now(),d=reduzir(im,a=='foto'?1920:512,a=='foto');if(porImagem(a,v,d)){if(a=='foto')st.b=7;else{st.l=23;st.m=8}save()}else say('Imagem demasiado grande para guardar');draw()};
  """)
-r("[['d1','Diagnóstico'],['s:settings','Definições do rádio'],['trip','Repor viagem']]","[['conta',Sinc.quem()?'Conta ligada':'Ligar ao iPhone'],['d1','Diagnóstico'],['s:settings','Definições do rádio'],['trip','Repor viagem']]")
-r('x="${x0+i*620}" y="572" width="592"','x="${x0+i*464}" y="572" width="440"')
-r("tx(t,x0+296+i*620,630","tx(t,x0+220+i*464,630")
 r("const closeAll=()=>{panel=''","const closeAll=()=>{$('cx').hidden=true;panel=''")
 r(" else if(k=='pg+')"," else if(k=='conta')conta();\n else if(k=='pg+')")
 r('<input id="ph"','<div id="cx" hidden></div><input id="ph"')
@@ -202,11 +313,15 @@ Sinc.ligar({carro:true,valores,aplicar,porImagem,imagem:k=>k=='foto'?foto:logo,
  depois:async d=>{const o={},l=JSON.stringify(apps);
   if(l!==Sinc.ler('apps','')){const ic={};let n=0;for(const a of apps){const x=await icone(a[1]);n+=x.length+a[1].length;if(n>700000)break;ic[a[1]]=x}o.apps=apps;o.icones=ic}
   if(d.mudado&&d.mudado!==Sinc.ler('recebido',0))o.recebido=d.mudado;
-  if(Object.keys(o).length){await Sinc.gravar('ondash-carro',o);if(o.apps)Sinc.guardar('apps',l);if(o.recebido)Sinc.guardar('recebido',o.recebido)}},
+  if(VER&&VER!==Sinc.ler('versao',''))o.versao=VER;
+  if(Object.keys(o).length){await Sinc.gravar('ondash-carro',o);if(o.apps)Sinc.guardar('apps',l);if(o.recebido)Sinc.guardar('recebido',o.recebido);if(o.versao)Sinc.guardar('versao',o.versao)}},
  mudou:()=>{if(!$('cx').hidden&&Sinc.quem())conta()}});
 setInterval(()=>{if(!document.hidden){loadApps();Sinc.correr()}},6e4);setTimeout(Sinc.correr,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(Sinc.correr,1500)});
+$('nova-s').onclick=()=>{if(Rumo.atualizar)Rumo.atualizar()};$('nova-n').onclick=()=>{calada=VNOVA;balao()};
+setInterval(()=>{if(!document.hidden&&Rumo.procurar)Rumo.procurar()},6e5);if(Rumo.procurar)setTimeout(()=>Rumo.procurar(),4000);
 loadApps();if(!slots)auto();""")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")
 s=re.sub(r"\.bar\{.*\n|^header,.*\n|^h1\{.*\n","",s,flags=re.M)
 assert '?.' not in re.sub(r'\?\.\d','',s) and '??' not in s
+s=s.replace(" format('woff2');"," format('woff2');font-display:swap;")
 open('assets/index.html','w').write(s)

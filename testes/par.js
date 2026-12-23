@@ -41,13 +41,13 @@ v=await val(carro);const w=await val(tel);assert.deepEqual(v,w);assert.equal(v.c
 const g=await b.newPage({viewport:{width:2400,height:1800}});await g.setContent('<body style="margin:0;background:conic-gradient(red,gold,lime,blue,red)"><svg width=2400 height=1800><filter id=f><feTurbulence baseFrequency=.6 /></filter><rect width=2400 height=1800 filter=url(#f) opacity=.5 /></svg>');const fo=await g.screenshot({type:'png'});
 await tel.click('[data-t="b"]');await tel.setInputFiles('#ph',{name:'a.png',mimeType:'image/png',buffer:fo});await espera(tel,()=>st.b==7&&!Sinc.pendente());
 await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>st.b==7&&foto.length>1000);assert.equal(await carro.evaluate(()=>foto),await tel.evaluate(()=>foto));ok('foto de '+(fo.length/1e6).toFixed(1)+' MB chegou ao carro com '+((await tel.evaluate(()=>foto.length))/1e3|0)+' kB');
-await foto(carro,'c4');await foto(tel,'t5');await tel.click('[data-t="s"]');await foto(tel,'t6');await tel.click('[data-t="m"]');await foto(tel,'t7');await tel.click('[data-t="q"]');await foto(tel,'t8');
+await foto(carro,'c4');await foto(tel,'t5');await tel.click('[data-t="s"]');await foto(tel,'t6');await tel.click('[data-t="m"]');await foto(tel,'t7');await tel.click('#definir');await foto(tel,'t8');await tel.click('#voltar');
 // sem rede
 await ci.setOffline(true);await tel.click('[data-t="c"]');await tel.click('[data-o="3"]');await espera(tel,()=>/Sem internet/.test(document.getElementById('estado').textContent));await ci.setOffline(false);await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>!Sinc.pendente());
 await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>st.c==3);ok('mudança feita sem rede seguiu depois');
 // reabrir mantém tudo
 await carro.reload();await tel.reload();assert.equal((await val(carro)).cor,'Turquesa');assert.equal((await val(tel)).cor,'Turquesa');
-await tel.click('[data-t="q"]');await tel.click('#sair');await tel.waitForSelector('#login:not([hidden])');ok('reabrir e terminar sessão');
+await tel.click('#definir');await tel.click('#sair');await tel.waitForSelector('#login:not([hidden])');ok('reabrir e terminar sessão');
 const larg=await tel.evaluate(()=>document.documentElement.scrollWidth);assert(larg<=390,'largura '+larg);
 const m=erros.filter(e=>!/ERR_INTERNET_DISCONNECTED|status of 400/.test(e));assert.deepEqual(m,[]);ok('sem erros de JavaScript');
 await b.close();srv.close()})().catch(e=>{console.error('FALHOU',e);process.exit(1)});

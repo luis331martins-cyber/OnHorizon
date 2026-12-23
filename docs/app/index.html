@@ -6,6 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
 <style>
 @font-face{font-family:Saira;src:url(saira.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Montserrat;src:url(montserrat.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Exo;src:url(exo.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Orbitron;src:url(orbitron.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Oswald;src:url(oswald.woff2) format('woff2');font-weight:100 900}@font-face{font-family:Playfair;src:url(playfair.woff2) format('woff2');font-weight:100 900}@font-face{font-family:JBMono;src:url(mono.woff2) format('woff2');font-weight:100 900}
+.s{font-family:var(--fl)}
 .s{--g1:#22242ce0;--g2:#0e0f14d0;--in:#08090c;--in2:#1d1f27;--t:#fff;--m:#c3c2ca;--l:#ffffff30;--gl:#14162466;--ge:#ffffff4d}.s.day{--g1:#ffffffee;--g2:#eef0f3dd;--in:#e6e8ec;--in2:#fff;--t:#15161b;--m:#4b4c55;--l:#00000026;--gl:#ffffffa8;--ge:#fffffff0}
 .s text{fill:var(--t)}.s .m{fill:var(--m)}.s .w{fill:#fff}.s .a{fill:var(--a)}
 .i{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.i.t{stroke:var(--t)}.i.c{stroke:var(--a)}
@@ -29,16 +31,26 @@ form input{width:100%;min-height:52px;background:var(--caixa);border:1px solid v
 .linha{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;background:none;text-align:left;border-bottom:1px solid var(--linha);padding:8px 0}.linha img,.linha .v{flex:none;width:44px;height:44px;border-radius:11px}.linha .v{display:grid;place-items:center;background:var(--caixa);color:var(--claro);font-size:26px}.linha small{display:block;color:var(--claro);font-size:15px}
 .sec{margin:0 0 28px}.dn{display:flex;background:var(--caixa);border-radius:14px;padding:4px;margin:4px 0 18px}.dn button{flex:1;min-height:44px;border-radius:11px;background:none;font-weight:600}.dn [aria-pressed=true]{background:#5a5b66}
 dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:85dvh;background:#151519;color:#fff;border-radius:22px 22px 0 0}dialog::backdrop{background:#000a}dialog>div{max-width:640px;margin:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+h3{margin:18px 0 7px;font-size:15px;font-weight:600;color:var(--claro)}#definicoes header h2{font-size:26px;margin:0}
+.grupo{border-radius:18px;background:#24242a;overflow:hidden}.op{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:54px;padding:8px 16px;background:none;color:#fff;text-align:left;text-decoration:none}.op+.op{border-top:1px solid var(--linha)}.op small{display:block;color:var(--claro);font-size:15px;line-height:1.3}.op>span{flex:1;overflow-wrap:anywhere}.rosa{color:var(--rosa)}
+.curto{min-height:44px;border-radius:22px;padding:0 18px;background:var(--verm);font-weight:600}.curto:disabled{opacity:.5}.seg{display:flex;flex:1;background:#151519;border-radius:12px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:10px;background:none}.seg [aria-pressed=true]{background:#5a5b66;font-weight:600}
+#definir{position:relative;width:44px;height:44px;border-radius:22px;background:var(--caixa);display:grid;place-items:center;padding:0}#definir.nova::after{content:"";position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;background:var(--rosa);border:2px solid #000}
+#balao{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 68px);right:16px;width:min(320px,calc(100% - 32px));padding:16px;border-radius:24px;background:var(--verm);box-shadow:0 12px 36px #000b}#balao strong{display:block;font-size:18px}#balao small{display:block;font-size:15px;margin-top:2px}#balao div{display:flex;gap:8px;margin-top:14px}#balao button{flex:1;min-height:44px;border-radius:22px;background:none;font-weight:600;box-shadow:inset 0 0 0 1.5px #fff}#balao #novidade{background:#fff;color:#a3131d;box-shadow:none}#balao button:disabled{opacity:.6}
 @media(min-width:700px){dialog{margin:auto;max-width:560px;border-radius:22px}}
-</style></head><body>
+</style></head><body data-v="1.4">
 <svg id="defs" class="s" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <main>
 <form id="login" hidden><img src="icone.png" alt="" width="84" height="84" style="border-radius:19px;display:block;margin:20px 0 16px"><h1>OnDash</h1><p style="margin-top:8px">Muda aqui o ecrã do carro. Entra com a mesma conta do Norteo e do Alô.</p>
 <input id="nome" placeholder="Nome ou e-mail" aria-label="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
 <input id="senha" type="password" placeholder="Palavra-passe" aria-label="Palavra-passe" autocomplete="current-password" minlength="6" required>
 <p id="aviso" role="status"></p><button class="b" id="ok">Entrar</button><button class="b s" type="button" id="nova">Criar uma conta nova</button><button class="b s" type="button" id="esqueci">Esqueci-me da palavra-passe</button></form>
-<div id="dentro" hidden><header><h1>OnDash</h1></header>
+<div id="dentro" hidden><header><h1>OnDash</h1><button id="definir" type="button" aria-label="Definições"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.6"/><path d="M12 5.400V2.600M12 21.400v-2.800M5.400 12H2.600M21.400 12h-2.800M7.330 7.330 5.350 5.350M18.650 18.650l-1.980-1.980M7.330 16.670l-1.980 1.980M18.650 5.350l-1.980 1.980"/></svg></button></header>
 <div id="topo"><div id="ecra" role="img" aria-label="Como fica no carro"></div><p id="estado" role="status"></p><div id="abas" role="tablist" aria-label="O que mudar"></div></div>
 <section id="corpo"></section></div></main>
+<div id="balao" role="status" hidden><strong>Há uma versão nova</strong><small id="btexto">Demora só uns segundos.</small><div><button id="novidade" type="button">Atualizar</button><button id="bdepois" type="button">Agora não</button></div></div>
+<dialog id="definicoes" aria-labelledby="dtitulo"><div><header><h2 id="dtitulo">Definições</h2><button class="r" id="voltar" type="button">Fechar</button></header>
+<h3>A tua conta</h3><div class="grupo"><div class="op"><span><span id="dconta"></span><small>A mesma do Norteo, do Alô e do OnAir</small><small id="dsinc"></small></span></div><button class="op rosa" id="sair" type="button">Terminar sessão</button></div>
+<h3>A app</h3><div class="grupo"><div class="op"><span>OnDash<small id="versao" role="status"></small></span><button id="datualizar" class="curto" type="button">Atualizar</button></div></div>
+<h3>Carro</h3><div class="grupo"><div class="op"><span>Rádio<small id="dcarro"></small></span></div><div class="op"><div class="seg" role="group" aria-label="Aspeto no carro"><button type="button" data-n="0">Noite</button><button type="button" data-n="1">Dia</button></div></div><a class="op" href="../">Instalar no rádio</a></div></div></dialog>
 <dialog id="esc" aria-label="Escolher app"><div></div></dialog><input id="ph" type="file" accept="image/*" hidden>
-<script src="sinc.js?v=2"></script><script src="desenho.js?v=2"></script><script src="app.js?v=2"></script></body></html>
+<script src="sinc.js?v=1.4"></script><script src="desenho.js?v=1.4"></script><script src="app.js?v=1.4"></script></body></html>
