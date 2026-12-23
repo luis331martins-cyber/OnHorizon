@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><title>OnDash</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="OnDash">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<style>
+@font-face{font-family:Saira;src:url(saira.woff2) format('woff2');font-weight:100 900}
+/*SVG*/
+:root{color-scheme:dark;--caixa:#1c1c20;--claro:#a6a7b0;--linha:#393a42;--verm:#c91b26;--rosa:#ff7a80}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:17px/1.4 -apple-system,system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+header{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 0 10px}h1{margin:0;font-size:32px;line-height:1.1}h2{margin:0 0 4px;font-size:20px}p{margin:0 0 14px;color:var(--claro)}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--verm);color:#fff;font-weight:600;margin:0 0 10px}.b.s{background:none;color:var(--rosa);font-weight:500}.b:disabled{opacity:.5}
+.r{background:none;color:var(--rosa);min-height:44px;padding:0 0 0 12px}
+form input{width:100%;min-height:52px;background:var(--caixa);border:1px solid var(--linha);border-radius:12px;padding:0 14px;margin:0 0 10px}form input::placeholder{color:var(--claro);opacity:1}
+#topo{position:sticky;top:0;z-index:2;background:#000;margin:0 -16px;padding:env(safe-area-inset-top) 16px 0}
+#ecra{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--linha);aspect-ratio:8/3;background:#111}#ecra svg{display:block;width:100%;height:100%}
+#estado{font-size:15px;margin:8px 0 0;min-height:21px}
+#abas{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:12px 16px;scrollbar-width:none}#abas::-webkit-scrollbar{display:none}#abas button{flex:none;min-height:44px;padding:0 18px;border-radius:22px;background:var(--caixa);font-weight:600}#abas [aria-selected=true]{background:#fff;color:#000}
+#grelha{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:8px;align-items:start}#grelha.tres{grid-template-columns:repeat(3,1fr)}
+#grelha .o{background:none;padding:0;text-align:center;font-size:15px;display:block}#grelha .o i{font-style:normal;display:block;overflow:hidden;border-radius:14px;background:var(--caixa);margin-bottom:6px;box-shadow:0 0 0 1px var(--linha)}#grelha .o svg{display:block;width:100%;pointer-events:none}#grelha [aria-pressed=true]{font-weight:700}#grelha [aria-pressed=true] i{box-shadow:0 0 0 4px var(--rosa)}
+.linha{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;background:none;text-align:left;border-bottom:1px solid var(--linha);padding:8px 0}.linha img,.linha .v{flex:none;width:44px;height:44px;border-radius:11px}.linha .v{display:grid;place-items:center;background:var(--caixa);color:var(--claro);font-size:26px}.linha small{display:block;color:var(--claro);font-size:15px}
+.sec{margin:0 0 28px}.dn{display:flex;background:var(--caixa);border-radius:14px;padding:4px;margin:4px 0 18px}.dn button{flex:1;min-height:44px;border-radius:11px;background:none;font-weight:600}.dn [aria-pressed=true]{background:#5a5b66}
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:85dvh;background:#151519;color:#fff;border-radius:22px 22px 0 0}dialog::backdrop{background:#000a}dialog>div{max-width:640px;margin:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+@media(min-width:700px){dialog{margin:auto;max-width:560px;border-radius:22px}}
+</style></head><body>
+<svg id="defs" class="s" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<main>
+<form id="login" hidden><img src="icone.png" alt="" width="84" height="84" style="border-radius:19px;display:block;margin:20px 0 16px"><h1>OnDash</h1><p style="margin-top:8px">Muda aqui o ecrã do carro. Entra com a mesma conta do Norteo e do Alô.</p>
+<input id="nome" placeholder="Nome ou e-mail" aria-label="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+<input id="senha" type="password" placeholder="Palavra-passe" aria-label="Palavra-passe" autocomplete="current-password" minlength="6" required>
+<p id="aviso" role="status"></p><button class="b" id="ok">Entrar</button><button class="b s" type="button" id="nova">Criar uma conta nova</button><button class="b s" type="button" id="esqueci">Esqueci-me da palavra-passe</button></form>
+<div id="dentro" hidden><header><h1>OnDash</h1></header>
+<div id="topo"><div id="ecra" role="img" aria-label="Como fica no carro"></div><p id="estado" role="status"></p><div id="abas" role="tablist" aria-label="O que mudar"></div></div>
+<section id="corpo"></section></div></main>
+<dialog id="esc" aria-label="Escolher app"><div></div></dialog><input id="ph" type="file" accept="image/*" hidden>
+<script src="sinc.js?v=0"></script><script src="desenho.js?v=0"></script><script src="app.js?v=0"></script></body></html>

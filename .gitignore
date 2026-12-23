@@ -1,0 +1,6 @@
+*.p12
+chave.txt
+out/
+*.zip
+/*.apk
+*.idsig
