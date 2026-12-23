@@ -1,7 +1,7 @@
 """Cria docs/ (página de instalação e app do iPhone) a partir do ecrã do carro. Correr depois de patch.py e build.sh."""
 import base64,os,plistlib,re,shutil,uuid
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-V='1'; URL='https://luis331martins-cyber.github.io/OnDash/'
+V='2'; URL='https://luis331martins-cyber.github.io/OnDash/'
 s=open('assets/index.html').read()
 css=s[s.index('<style>')+7:s.index('</style>')]
 js=s[s.index('<script>')+8:s.index('</script></body>')]
