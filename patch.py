@@ -321,7 +321,6 @@ $('nova-s').onclick=()=>{if(Rumo.atualizar)Rumo.atualizar()};$('nova-n').onclick
 setInterval(()=>{if(!document.hidden&&Rumo.procurar)Rumo.procurar()},6e5);if(Rumo.procurar)setTimeout(()=>Rumo.procurar(),4000);
 loadApps();if(!slots)auto();""")
 # ---- 1.5: roda dentada, dia e noite automático, a tua cor, aviso de velocidade, arranque, apps escondidas, apagar o ecrã
-r("set:'M4 7h10","roda:'M19.0 10.1L21.7 10.5L21.7 13.5L19.0 13.9L18.2 15.6L19.9 17.8L17.8 19.9L15.6 18.2L13.9 19.0L13.5 21.7L10.5 21.7L10.1 19.0L8.4 18.2L6.2 19.9L4.1 17.8L5.8 15.6L5.0 13.9L2.3 13.5L2.3 10.5L5.0 10.1L5.8 8.4L4.1 6.2L6.2 4.1L8.4 5.8L10.1 5.0L10.5 2.3L13.5 2.3L13.9 5.0L15.6 5.8L17.8 4.1L19.9 6.2L18.2 8.4zM12 8.8a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4',set:'M4 7h10")
 r("const LT=[","""// dia ou noite pela altura do sol; sem posição conhecida, conta a partir de Lisboa
 const sol=()=>{const d=new Date(),la=(WX&&WX.latitude||38.7)*Math.PI/180,lo=WX&&WX.longitude||-9.1,n=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,g=2*Math.PI/365*(n-81),de=.4093*Math.sin(g),eq=9.87*Math.sin(2*g)-7.53*Math.cos(g)-1.5*Math.sin(g),ha=(d.getUTCHours()*60+d.getUTCMinutes()+eq+4*lo-720)/4*Math.PI/180;return Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha)>-.0145};
 // st.n é o que foi escolhido à mão; st.day é o que se vê
@@ -329,16 +328,19 @@ const setDia=v=>{st.a=false;st.n=st.day=v},setAuto=()=>{st.a=true;st.day=sol()};
 // a tua cor: 24 tons, sempre escuros o bastante para o texto branco se ler por cima
 const TONS=Array.from({length:24},(_,i)=>{const f=l=>{const a=.78*Math.min(l,1-l),c=n=>{const k=(n+i/2)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[c(0),c(8),c(4)]},lin=x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4),hx=l=>'#'+f(l).map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');let l=.56;while(l>.2){const[a,b,c]=f(l).map(lin);if(.2126*a+.7152*b+.0722*c<.2)break;l-=.01}return[hx(l),hx(l*.42)]});
 const tomar=h=>{st.h=h;C[9][0]=TONS[h][0];C[9][1]=TONS[h][1]};let ponto=false;
-const roda=(x,y,z,o='rx="'+z/2+'" fill="url(#g)" stroke="var(--l)" stroke-width="1.5"')=>btn('p:y','Definições',`<rect class="f" x="${x}" y="${y}" width="${z}" height="${z}" ${o}/>`+ic('roda',x+z/2,y+z/2,z*.56,'t')+(ponto?`<circle cx="${x+z*.8}" cy="${y+z*.2}" r="11" fill="#ff3b30" stroke="#fff" stroke-width="3"/>`:''));
+// a roda dentada dupla das nossas apps, com as cores do logótipo: igual em todos os estilos e temas
+const RODA='<path d="M12.00 16.60L12.00 20.40M8.02 9.70L4.73 7.80M15.98 9.70L19.27 7.80" stroke="#ff3547" stroke-width="1.7" fill="none"/><path d="M11.00 1.75L11.23 0.33L12.77 0.33L13.00 1.75L14.22 1.94L14.87 0.66L16.34 1.14L16.12 2.56L17.22 3.12L18.24 2.10L19.49 3.01L18.84 4.30L19.70 5.16L20.99 4.51L21.90 5.76L20.88 6.78L21.44 7.88L22.86 7.66L23.34 9.13L22.06 9.78L22.25 11.00L23.67 11.23L23.67 12.77L22.25 13.00L22.06 14.22L23.34 14.87L22.86 16.34L21.44 16.12L20.88 17.22L21.90 18.24L20.99 19.49L19.70 18.84L18.84 19.70L19.49 20.99L18.24 21.90L17.22 20.88L16.12 21.44L16.34 22.86L14.87 23.34L14.22 22.06L13.00 22.25L12.77 23.67L11.23 23.67L11.00 22.25L9.78 22.06L9.13 23.34L7.66 22.86L7.88 21.44L6.78 20.88L5.76 21.90L4.51 20.99L5.16 19.70L4.30 18.84L3.01 19.49L2.10 18.24L3.12 17.22L2.56 16.12L1.14 16.34L0.66 14.87L1.94 14.22L1.75 13.00L0.33 12.77L0.33 11.23L1.75 11.00L1.94 9.78L0.66 9.13L1.14 7.66L2.56 7.88L3.12 6.78L2.10 5.76L3.01 4.51L4.30 5.16L5.16 4.30L4.51 3.01L5.76 2.10L6.78 3.12L7.88 2.56L7.66 1.14L9.13 0.66L9.78 1.94ZM4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#ff3547" fill-rule="evenodd"/><path d="M11.21 7.16L11.35 6.14L12.65 6.14L12.79 7.16L13.73 7.42L14.37 6.60L15.49 7.25L15.10 8.21L15.79 8.90L16.75 8.51L17.40 9.63L16.58 10.27L16.84 11.21L17.86 11.35L17.86 12.65L16.84 12.79L16.58 13.73L17.40 14.37L16.75 15.49L15.79 15.10L15.10 15.79L15.49 16.75L14.37 17.40L13.73 16.58L12.79 16.84L12.65 17.86L11.35 17.86L11.21 16.84L10.27 16.58L9.63 17.40L8.51 16.75L8.90 15.79L8.21 15.10L7.25 15.49L6.60 14.37L7.42 13.73L7.16 12.79L6.14 12.65L6.14 11.35L7.16 11.21L7.42 10.27L6.60 9.63L7.25 8.51L8.21 8.90L8.90 8.21L8.51 7.25L9.63 6.60L10.27 7.42ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z" fill="#fff" fill-rule="evenodd"/><circle cx="12" cy="12" r="2.1" fill="#ff3547"/>';
+const roda=(x,y,z)=>btn('p:y','Definições',`<circle class="f" cx="${x+z/2}" cy="${y+z/2}" r="${z/2}" fill="#0b0c0f" stroke="#ffffff2e" stroke-width="1.5"/><g transform="translate(${x+z*.14} ${y+z*.14}) scale(${z*.03})">${RODA}</g>`+(ponto?`<circle cx="${x+z*.86}" cy="${y+z*.14}" r="11" fill="#ff3b30" stroke="#fff" stroke-width="3"/>`:''));
 tomar(st.h);st.day=st.a?sol():st.n;
+let lim=get('lim',0),arr=get('arr',''),esc0=get('esc',[]),dest=get('dest',null),aoMudar=()=>{};const LIMS=[0,50,80,90,100,120,130];
 const LT=[""")
 r(",'Verde']]",",'Verde'],['#7a3df0','#35127a','Roxo'],['#7a3df0','#35127a','A tua cor']]"); r("['c',8]]","['c',10],['h',24]]")
 r("f:0,i:0,day:false}","f:0,i:2,h:18,a:false,n:false,day:false}")
 r("st.day=!!o.day}catch","st.n=!!(o.n===undefined?o.day:o.n);st.a=!!o.a}catch")
 # o botão passa a Temas e ganha a roda ao lado
 r("pers=(x,y,w,z)=>pil('p:b','Personalizar','set',x,y,w,z)","pers=(x,y,w,z)=>pil('p:b','Temas','set',x,y,w-z-10,z)+roda(x+w-z,y,z)")
-r("R(1592,616,288,72,36,'class=\"f\" fill=\"transparent\"')+ic('set',1634,652,38,'t')+tx('Personalizar',1664,663,30,'',600))","R(1592,616,196,72,36,'class=\"f\" fill=\"transparent\"')+ic('set',1634,652,38,'t')+tx('Temas',1664,663,30,'',600))}${roda(1800,616,72,'rx=\"36\" fill=\"transparent\"')")
-r("B1('p:b','Personalizar',1517,480,363,94,ic('set',1570,527,42,'t')+tx('Personalizar',1608,538,31,'',600))","B1('p:b','Temas',1517,480,257,94,ic('set',1570,527,42,'t')+tx('Temas',1608,538,31,'',600))+roda(1786,480,94,'rx=\"10\" fill=\"url(#g)\"')")
+r("R(1592,616,288,72,36,'class=\"f\" fill=\"transparent\"')+ic('set',1634,652,38,'t')+tx('Personalizar',1664,663,30,'',600))","R(1592,616,196,72,36,'class=\"f\" fill=\"transparent\"')+ic('set',1634,652,38,'t')+tx('Temas',1664,663,30,'',600))}${roda(1800,616,72)")
+r("B1('p:b','Personalizar',1517,480,363,94,ic('set',1570,527,42,'t')+tx('Personalizar',1608,538,31,'',600))","B1('p:b','Temas',1517,480,257,94,ic('set',1570,527,42,'t')+tx('Temas',1608,538,31,'',600))+roda(1786,480,94)")
 r("btn('p:b','Personalizar',`<rect class=\"f\" x=\"1600\" y=\"612\" width=\"280\"","btn('p:b','Temas',`<rect class=\"f\" x=\"1600\" y=\"612\" width=\"202\"")
 r("${tx('Personalizar',1672,657,30,'class=\"w\"',600)}`)","${tx('Temas',1672,657,30,'class=\"w\"',600)}`)+roda(1812,612,68)")
 # menu das cores: cinco por fila, e os tons quando se escolhe A tua cor
@@ -359,7 +361,7 @@ i=s.index("return li('atualizar'"); j=s.index("function drawer()"); s=s[:i]+"""c
  :sec1==1?[['home','Ecrã principal','Abrir ao ligar o rádio e no botão Home'],['listener','Música e notificações','Mostrar e controlar a música'],['overlay','Volume sobre outras apps','Também quando estás no Waze'],['gps','Localização','Velocidade, bússola, viagem e tempo']].map(([k,t,d],i)=>li('s:'+k,t,d,SY[k]?'Ativo':'Ativar',i,SY[k])).join('')
  :[['s:wifi','Wi-Fi','Ligar a uma rede ou ao iPhone'],['s:bluetooth','Bluetooth','Emparelhar o telemóvel'],['s:sound','Som','Volumes do rádio'],['s:display','Ecrã','Brilho e tempo até apagar'],['s:date','Data e hora','Acertar o relógio'],['s:apps','Apps do rádio','Parar, desinstalar ou limpar'],['s:settings','Todas as definições','O menu completo do rádio'],['d1','Diagnóstico','Volumes e sinais, para fotografar']].map(([k,t,d],i)=>li(k,t,d,'Abrir',i,1)).join(''))}
 """+s[j:]
-r("y=140+(i>>1)*124;return btn(k,t+', '+b","y=206+(i>>1)*124;return btn(k,t+', '+b"); r("let diagOn=false;","let diagOn=false,sec1=0,lim=get('lim',0),arr=get('arr',''),esc0=get('esc',[]),verEsc=false;\nconst visiveis=()=>apps.filter(a=>!esc0.includes(a[1])),lista=()=>pick?[['Deixar vazio','']].concat(apps):verEsc?apps.filter(a=>esc0.includes(a[1])):visiveis();")
+r("y=140+(i>>1)*124;return btn(k,t+', '+b","y=206+(i>>1)*124;return btn(k,t+', '+b"); r("let diagOn=false;","let diagOn=false,sec1=0,verEsc=false;\nconst visiveis=()=>apps.filter(a=>!esc0.includes(a[1])),lista=()=>pick?[['Deixar vazio','']].concat(apps):verEsc?apps.filter(a=>esc0.includes(a[1])):visiveis();")
 r("L=pick?[['Deixar vazio','']].concat(apps):apps,n=","L=lista(),n=")
 r("tx(pick?'Escolher app para '+(pick[0]==6?'Favoritos':N[pick[0]]):'Apps',60,82,42,'',600)","tx(pick?'Escolher app para '+(pick[0]==9?'abrir ao ligar o carro':pick[0]==6?'Favoritos':N[pick[0]]):verEsc?'Apps escondidas':'Apps',60,82,42,'',600)+(pick?'':verEsc?tx(L.length?'Toca numa para voltar a aparecer':'Não há apps escondidas',60,L.length?120:200,26,'class=\"m\"'):tx('Carrega 1 segundo numa app para a esconder ou desinstalar',170,80,26,'class=\"m\"'))")
 r("i==5?apps.length+' instaladas'","i==5?visiveis().length+' instaladas'")
@@ -377,7 +379,7 @@ r("if(dn.k[0]=='x')ht=","if(dn.k[0]=='x'||panel=='apps'&&!pick&&!verEsc&&/^a\\d/
 r("// chamadas pela parte Android","""function extra5(k){tocado=true;
  if(k[0]=='h'){tomar(+k.slice(1));save()}else if(k[0]=='p')sec1=+k[1];
  else if(k=='auto'){if(st.a)setDia(st.day);else setAuto();save()}
- else if(k=='lim'){const l=[0,50,80,90,100,120,130];lim=l[(l.indexOf(lim)+1)%l.length];put('lim',lim);if(Rumo.limite)Rumo.limite(lim);margem()}
+ else if(k=='lim'){lim=LIMS[(LIMS.indexOf(lim)+1)%LIMS.length];put('lim',lim);if(Rumo.limite)Rumo.limite(lim);margem()}
  else if(k=='arr')choose(9,0);else if(k=='off')panel='off';
  else if(k=='esc'){loadApps();panel='apps';page=0;verEsc=true}}
 // carregar 1 segundo numa app
@@ -405,6 +407,23 @@ rn(")}).join('')\n   +voz(40","}))JOIN\n   +voz(40") if False else None
 k=n.index("}).join('')\n   +voz("); n=n[:k]+"})).join('')\n   +voz("+n[k+len("}).join('')\n   +voz("):]
 s=s[:i]+n+s[j:]
 for a,b in (('226,80,30,','236,80,30,'),('862,82,30,','872,82,30,')): assert a in s,a; s=s.replace(a,b)
+# ---- 1.6: o iPhone também muda o aviso de velocidade, a app de arranque e as escondidas, e manda destinos
+r("const r={dia:st.n,","const r={limite:lim,arranque:arr,escondidas:esc0,destino:dest,dia:st.n,")
+r("else if(k=='tom'&&TONS[v])tomar(v);","else if(k=='tom'&&TONS[v])tomar(v);else if(k=='limite'&&LIMS.includes(v)){lim=v;put('lim',v)}else if(k=='arranque'&&typeof v=='string'){arr=v;put('arr',v)}else if(k=='escondidas'&&Array.isArray(v)&&v.every(c=>typeof c=='string')){esc0=v;put('esc',v)}else if(k=='destino'&&v&&typeof v.t=='string'&&v.t.length<=200&&typeof v.em=='number'){dest=v;put('dest',v)}")
+r("st.day=st.a?sol():st.n;save();draw()};","st.day=st.a?sol():st.n;save();aoMudar();draw()};")
+r("put('lim',lim);","put('lim',lim);Sinc.avisar();"); r("put('arr',arr);","put('arr',arr);Sinc.avisar();")
+s=s.replace("put('esc',esc0)","put('esc',esc0),Sinc.avisar()")
+r("#cx{position:fixed","#dest{position:fixed;z-index:1;top:3vh;left:50%;width:36vw;margin-left:-18vw;padding:1.2vw 1.4vw;border-radius:1.6vw;background:#15171f;color:#fff;box-shadow:0 0 0 2px #ffffff40,0 12px 40px #0009;font-size:1.3vw;line-height:1.3}#dest[hidden]{display:none}#dest b{display:block;font-size:1.8vw;max-height:2.6em;overflow:hidden}#dest div{margin-top:.8vw;display:flex}#dest button{flex:1;height:3.6vw;border-radius:1.8vw;font:600 1.45vw Saira,sans-serif;color:#fff;background:none;border:2px solid #fff;margin:0}#dest #dest-s{background:#fff;color:#111;margin-right:12px}#cx{position:fixed")
+r('<div id="cx" hidden></div>','<div id="dest" role="status" hidden><span>Destino enviado do iPhone</span><b id="dest-t"></b><div><button id="dest-s">Ir</button><button id="dest-n">Agora não</button></div></div><div id="cx" hidden></div>')
+r("function balao(){const b=$('nova');b.hidden=!VNOVA||calada==VNOVA||!!panel;","""// destino vindo do iPhone: fica à espera até 12 horas, até se escolher
+const porIr=()=>dest&&dest.em!==get('destFeito',0)&&Date.now()-dest.em<432e5;
+function balao(){const e=$('dest');e.hidden=!porIr()||!!panel;e.style.left=S[st.s][0]=='norteo'?'19.6%':'';if(!e.hidden)$('dest-t').textContent=dest.t;const b=$('nova');b.hidden=!VNOVA||calada==VNOVA||!!panel||!e.hidden;""")
+r("setInterval(()=>{if(st.a&&sol()!=st.day)","""aoMudar=()=>{if(Rumo.limite)Rumo.limite(lim);margem();balao()};balao();
+$('dest-s').onclick=()=>{put('destFeito',dest.em);balao();
+ // a janela do Norteo procura sozinha; fora dela, vai para a primeira app de navegação que aceite moradas (a do Norteo não aceita)
+ const n=S[st.s][0]=='norteo',a=(slots&&slots[1]||[]).find(c=>c&&lab(c)&&c.indexOf('pt.rumo.app/')!=0);if(Rumo.destino)Rumo.destino(dest.t,n?'norteo':a?a.split('/')[0]:'')};
+$('dest-n').onclick=()=>{put('destFeito',dest.em);balao()};
+setInterval(()=>{if(st.a&&sol()!=st.day)""")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")
 s=re.sub(r"\.bar\{.*\n|^header,.*\n|^h1\{.*\n","",s,flags=re.M)
 assert '?.' not in re.sub(r'\?\.\d','',s) and '??' not in s

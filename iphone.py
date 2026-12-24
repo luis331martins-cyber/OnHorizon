@@ -17,6 +17,7 @@ r("localStorage.getItem(k)","localStorage.getItem('ondash:'+k)"); r("localStorag
 des=des.replace('localStorage.launcher2',"localStorage['ondash:st']")
 r("s=$('s'),","s=null,"); r('href="icon/${encodeURI(c)}"','href="${ICO(c)}"')
 r('mute||!Rumo.mapa?','true?'); r("loadApps=()=>{apps=JSON.parse(Rumo.apps())}","loadApps=()=>{}"); r("st.day=!!o.day}catch(e){}","st.day=!!o.day}catch(e){}") if 'st.day=!!o.day}catch(e){}' in des else None
+r("lim=get('lim',0),arr=get('arr',''),esc0=get('esc',[])","lim=get('lim',null),arr=get('arr',null),esc0=get('esc',null)") # até o carro dizer, não se sabe
 des=re.sub(r"function sheet\(\)\{.*?\n return h\}\n","",des,flags=re.S)
 des=re.sub(r"// versão nova: o balão.*?(?=let bgk)","",des,flags=re.S)
 assert 'Rumo.' not in des,re.findall(r'.{30}Rumo\..{20}',des)
@@ -33,7 +34,7 @@ im=Image.open('logotipo.png').convert('RGBA'); f=Image.new('RGBA',im.size)
 # o iPhone arredonda os cantos: o ícone tem de ser quadrado e opaco
 px=im.load(); g=f.load()
 for y in range(im.height):
-    c=px[im.width//2,y] if y<130 or y>890 else px[4,y]
+    c=px[im.width//2,y] if y<130 or y>890 else px[128,y]
     for x in range(im.width): g[x,y]=(c[0],c[1],c[2],255)
 f.alpha_composite(im); q=f.convert('RGB').resize((512,512),Image.LANCZOS); q.save('docs/icone.png'); q.resize((180,180),Image.LANCZOS).save('docs/app/icone.png')
 shutil.copy('rumo.apk','docs/OnDash.apk'); shutil.copy('iphone/instalar.html','docs/index.html'); open('docs/.nojekyll','w').close()

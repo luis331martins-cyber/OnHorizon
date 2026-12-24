@@ -1,6 +1,6 @@
 /* Carro e iPhone juntos, contra os emuladores do Firebase (auth 9099, firestore 8080). Uso: node testes/par.js [pasta das imagens] */
 const{chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
-const R=path.join(__dirname,'..'),O=process.argv[2];
+const DEST=process.env.DESTINO||'Rua Augusta 10, "Lisboa" <b>',R=path.join(__dirname,'..'),O=process.argv[2];
 const APPS=[['Alô','pt.contactos.carro/.Principal'],['Chrome','com.android.chrome/.Main'],['Norteo','pt.rumo.app/.Principal'],['OnAir','pt.onair.radio/.Principal'],['Spotify','com.spotify.music/.Main'],['Waze','com.waze/.Main'],['YouTube','com.google.android.youtube/.Home']];
 (async()=>{
 const srv=http.createServer((q,r)=>{let p=decodeURI(q.url.split('?')[0]);const m={html:'text/html',js:'text/javascript',png:'image/png',woff2:'font/woff2'};
@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURI(q.url.split('?')[0]);const m
 const b=await chromium.launch(),erros=[],bases=()=>{window.BASES={auth:'http://127.0.0.1:9099/identitytoolkit.googleapis.com',token:'http://127.0.0.1:9099/securetoken.googleapis.com',dados:'http://127.0.0.1:8080'}};
 const cc=await b.newContext({viewport:{width:1920,height:720},bypassCSP:true}),ci=await b.newContext({...devices['iPhone 13'],bypassCSP:true});
 for(const c of [cc,ci]){await c.addInitScript(bases);c.on('page',p=>{p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()=='error'&&!/404/.test(m.text())&&erros.push(m.text()))})}
-await cc.addInitScript(a=>{window.Rumo={apps:()=>JSON.stringify(a),state:()=>JSON.stringify({listener:true,notif:0,gps:true,net:'Wi-Fi'}),diag:()=>'[]',media(){},sys(){},launch(){},weather(){},resetTrip(){}}},APPS);
+await cc.addInitScript(a=>{window.Rumo={apps:()=>JSON.stringify(a),state:()=>JSON.stringify({listener:true,notif:0,gps:true,net:'Wi-Fi'}),diag:()=>'[]',media(){},sys(){},launch(){},destino(...a){window.foi=a},limite(l){window.lm=l},weather(){},resetTrip(){}}},APPS);
 cc.setDefaultTimeout(8000);ci.setDefaultTimeout(8000);const carro=await cc.newPage(),tel=await ci.newPage(),U='http://localhost:8123/';
 await carro.goto(U+'carro/index.html');await tel.goto(U+'app/');
 const nome='teste'+Date.now(),ok=t=>console.log('ok  '+t),foto=async(p,n)=>O&&p.screenshot({path:`${O}/${n}.png`});
@@ -42,6 +42,15 @@ const g=await b.newPage({viewport:{width:2400,height:1800}});await g.setContent(
 await tel.click('[data-t="b"]');await tel.setInputFiles('#ph',{name:'a.png',mimeType:'image/png',buffer:fo});await espera(tel,()=>st.b==7&&!Sinc.pendente());
 await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>st.b==7&&foto.length>1000);assert.equal(await carro.evaluate(()=>foto),await tel.evaluate(()=>foto));ok('foto de '+(fo.length/1e6).toFixed(1)+' MB chegou ao carro com '+((await tel.evaluate(()=>foto.length))/1e3|0)+' kB');
 await foto(carro,'c4');await foto(tel,'t5');await tel.click('[data-t="s"]');await foto(tel,'t6');await tel.click('[data-t="m"]');await foto(tel,'t7');await tel.click('#definir');await foto(tel,'t8');await tel.click('#voltar');
+// o que a 1.6 junta no iPhone: ecrãs guardados, definições do carro e destinos
+await tel.click('[data-t="c"]');await tel.click('[data-o="1"]');tel.once('dialog',d=>d.accept('Viagem'));await tel.click('[data-t="g"]');await tel.click('#gecra');await tel.waitForSelector('[data-p="0"]');await foto(tel,'n1');const antes=await val(tel);
+await tel.click('[data-t="c"]');await tel.click('[data-o="4"]');await tel.click('[data-t="s"]');await tel.click('[data-o="3"]');await tel.click('[data-t="g"]');await tel.click('[data-p="0"]');assert.deepEqual(await val(tel),antes);ok('ecrã guardado e aplicado de novo');
+await tel.click('[data-z="c"]');await tel.click('[data-l="90"]');await tel.click('[data-x="90"]');await tel.click('[data-e="4"]');await tel.click('[data-v="6"]');await foto(tel,'n2');
+await tel.click('[data-z="d"]');await tel.fill('#dq',DEST);await tel.press('#dq','Enter');await espera(tel,()=>!Sinc.pendente());await foto(tel,'n3');
+await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>!document.getElementById('dest').hidden);v=await carro.evaluate(()=>[lim,lm,arr,esc0.join(),document.getElementById('dest-t').textContent]);assert.deepEqual(v,[90,90,APPS[3][1],APPS[6][1],DEST]);ok('carro recebeu o limite, a app de arranque, a escondida e o destino');
+await foto(carro,'n4');await carro.click('#dest-s');assert.deepEqual(await carro.evaluate(()=>foi),[DEST,'com.waze']);assert(!await carro.isVisible('#dest'));
+await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>/Já chegou ao carro/.test(document.getElementById('corpo').textContent));
+await carro.evaluate(()=>{act('p:y');act('z:lim')});await carro.evaluate(()=>act('close'));await espera(carro,()=>!Sinc.pendente());await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>lim==100);await tel.click('[data-z="a"]');ok('Ir abre a navegação, e o que muda no carro volta ao iPhone');
 // sem rede
 await ci.setOffline(true);await tel.click('[data-t="c"]');await tel.click('[data-o="3"]');await espera(tel,()=>/Sem internet/.test(document.getElementById('estado').textContent));await ci.setOffline(false);await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>!Sinc.pendente());
 await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>st.c==3);ok('mudança feita sem rede seguiu depois');

@@ -329,6 +329,15 @@ public class MainActivity extends Activity implements LocationListener {
                 else { if (l < 0) mapa.fechar(); else mapa.esconder(); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
             });
         }
+        /** Destino escrito no iPhone: procura na janela do Norteo ou abre a app de navegação. */
+        @JavascriptInterface public void destino(String q, String pacote) {
+            if ("norteo".equals(pacote)) { h.post(() -> { if (!isDestroyed()) mapa.procurar(q); }); return; }
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q)));
+            h.post(() -> {
+                if (!pacote.isEmpty()) try { startActivity(new Intent(i).setPackage(pacote).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (RuntimeException e) { }
+                open(i, "Não há app de navegação para abrir isto");
+            });
+        }
         @JavascriptInterface public void resetTrip() { km = secs = moving = max = 0; }
         @JavascriptInterface public String versao() { return Versao.minha(MainActivity.this).versionName; }
         @JavascriptInterface public void procurar() { h.post(() -> MainActivity.this.procurar()); }

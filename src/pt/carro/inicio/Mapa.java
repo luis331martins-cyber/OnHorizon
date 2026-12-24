@@ -61,6 +61,19 @@ final class Mapa {
     if (pagina != null) { caixa.removeView(pagina); pagina.destroy(); } pagina = null;
   }
 
+  /** Escreve a morada na pesquisa do Norteo. Insiste durante um minuto, porque a página pode ainda estar a abrir. */
+  private String procura = "";
+  private int vezes;
+  private final Runnable escrever = this::escrever;
+  void procurar(String q) { procura = q; vezes = 0; if (pagina == null) criar(); escrever(); }
+  private void escrever() {
+    relogio.removeCallbacks(escrever);
+    if (pagina == null || procura.isEmpty()) return;
+    if (++vezes > 60) { procura = ""; return; }
+    pagina.evaluateJavascript("(function(t){var q=document.getElementById('q');if(!q||!q.oninput)return false;q.focus();q.value=t;q.oninput();return true})(" + org.json.JSONObject.quote(procura) + ")",
+        r -> { if ("true".equals(r)) procura = ""; else relogio.postDelayed(escrever, 1000); });
+  }
+
   private void criar() {
     voz = new TextToSpeech(c.getApplicationContext(), e -> { if (e == TextToSpeech.SUCCESS && voz != null) prepararVoz(); });
     pagina = new WebView(c);
