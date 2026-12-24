@@ -392,7 +392,7 @@ r("head=h;if(ch)mini()}","head=h;margem();if(ch)mini()}"); r("gpsAt>8000)spd=nul
 r('<div id="cx" hidden></div>','<div id="cx" hidden></div><div id="lim" hidden></div>')
 r("#cx{position:fixed","#lim{position:fixed;top:0;left:0;right:0;bottom:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 .7vw #ff2d2d,inset 0 0 5vw #ff2d2d}#lim[hidden]{display:none}#cx{position:fixed")
 r("addEventListener('pointerdown',e=>{","let tocado=false;addEventListener('pointerdown',e=>{tocado=true;")
-r("loadApps();if(!slots)auto();","setInterval(()=>{if(st.a&&sol()!=st.day){st.day=!st.day;draw()}},3e4);\nif(Rumo.limite)Rumo.limite(lim);\n// ao ligar o carro abre a app escolhida, se ninguém tocou entretanto no ecrã\nif(Rumo.arranque&&Rumo.arranque()&&arr)setTimeout(()=>{if(!tocado&&lab(arr)){say('A abrir '+lab(arr));draw();Rumo.launch(arr)}},5000);\nloadApps();if(!slots)auto();")
+r("loadApps();if(!slots)auto();","setInterval(()=>{if(st.a&&sol()!=st.day){st.day=!st.day;draw()}},3e4);\nif(Rumo.limite)Rumo.limite(lim);\n// ao ligar o carro abre a app escolhida, se ninguém tocou entretanto no ecrã\nif(Rumo.arranque&&Rumo.arranque()&&arr)setTimeout(()=>{if(!tocado&&lab(arr)){say('A abrir '+lab(arr));draw();Rumo.launch(arr)}},8000);\nloadApps();if(!slots)auto();")
 # ---- Relógio e Norteo: nada tapa a hora. Os atalhos abrem na própria fila e o volume no cartão da música
 i=s.index("else if(sk=='norteo')"); j=s.index("else if(sk=='mosaico')",i); n=s[i:j]
 def rn(a,b):
@@ -440,6 +440,27 @@ r(" else if(k=='conta')conta();",""" else if(k=='conta')conta();
 # ---- 2.5: diagnóstico do volume com mais linhas de cabeçalho
 r("""<rect class="f" x="1400" y="30" width="236" height="76" rx="38" fill="url(#g)" stroke="var(--l)"/>${tx('Voltar',1518,79,32,mid,600)}""","""<rect class="f" x="1660" y="118" width="216" height="70" rx="35" fill="url(#g)" stroke="var(--l)"/>${tx('Voltar',1768,164,32,mid,600)}""")
 r("DG().slice(0,16)","DG().slice(0,17)"); r("x0,212+i*32,25,i<3?","x0,206+i*31,24,i<8?")
+# ---- 2.8: estrela da Mercedes em relevo e seis fundos a condizer, na cor do tema
+r("['preto','Liso']]","['preto','Liso'],['aneis','Anéis'],['ambiente','Luz ambiente'],['grelha','Grelha de estrelas'],['horizonte','Horizonte'],['fibra','Fibra e cor'],['veloz','Velocidade']]")
+# com 30 fundos são cinco filas
+r("fu?98:","fu?76:"); r("fu?124+(i/6|0)*146","fu?124+(i/6|0)*117")
+r("const badge=(i,z)=>","""// estrela com seis faces e aro cromado, desenhada num círculo de raio 100
+const estrela=z=>{const P=(r,g)=>pt100(r,g),braco=(g,a,b)=>`<path d="M0 0L${P(17,g-60)}L${P(91,g)}Z" fill="url(#${a})"/><path d="M0 0L${P(17,g+60)}L${P(91,g)}Z" fill="url(#${b})"/><path d="M0 0L${P(91,g)}" stroke="#fff" stroke-width=".9" opacity=".75"/>`,aro=(r,w,c)=>`<circle r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+ return`<g transform="translate(${X} ${Y}) scale(${z/200})">${aro(93.5,13,'#0b0d11')+aro(94,10.5,'url(#ec)')+aro(99,1.6,'#e9ecf2')+aro(88.6,1.8,'#f4f6fa')+aro(87.2,1.1,'#3a3f49')+braco(-90,'e1','e2')+braco(30,'e3','e4')+braco(150,'e4','e3')}</g>`};
+const pt100=(r,g)=>(r*Math.cos(g*Math.PI/180)).toFixed(2)+' '+(r*Math.sin(g*Math.PI/180)).toFixed(2);
+const badge=(i,z)=>LG[i]&&LG[i][0]=='Mercedes-Benz'?estrela(z*1.06):""")
+r("+lg('dk','#0000','#000000d9')","+lg('dk','#0000','#000000d9')+lg('e1','#ffffff','#c9cdd6','#aeb4bf')+lg('e2','#8a909c','#6b717d','#4b515c')+lg('e3','#f7f8fb','#dfe2e9','#b9bec8')+lg('e4','#7d838f','#4d535e','#2f343d')+lg('ec','#f2f4f8','#a9afba','#6f7682','#dfe3ea','#8b919d','#f6f7fa')+lg('fan','#000000','#0b0d12','#1a1d25')+lg('fad','#cfd6df','#e9edf2','#c2c9d3')")
+r(" else if(k=='preto')",""" else if(k=='aneis')h=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`)+rc(0,0,1920,720,'url(#v)')+rc(0,0,1920,720,'url(#gl)','opacity=".55"')
+  +[[-137,-43],[-40,-14],[-11,11],[14,40],[43,137],[140,166],[169,191],[194,220]].map(([a,b])=>`<path d="${sec(258,372,a,b)}" fill="url(#r)" opacity="${d?.5:.62}"/>`).join('')+`<circle cx="960" cy="360" r="384" fill="none" stroke="var(--a)" stroke-width="3" opacity=".7"/><circle cx="960" cy="360" r="246" fill="none" stroke="${d?'#fff':'#0008'}" stroke-width="10"/>`;
+ else if(k=='ambiente'){const l=(p,w=1)=>[[70,.07],[36,.12],[16,.25],[5,1]].map(([q,o])=>`<path d="${p}" fill="none" stroke="var(--a)" stroke-width="${q*w}" opacity="${o}"/>`).join('');
+  h=rc(0,0,1920,720,`url(#${d?'fad':'fan'})`)+`<path d="M0 330C420 250 700 250 960 300C1220 250 1500 250 1920 330V720H0Z" fill="${d?'#dde2e9':'#101218'}"/>`+l('M0 330C420 250 700 250 960 300C1220 250 1500 250 1920 330')+`<path d="M0 560C460 470 740 480 960 540C1180 480 1460 470 1920 560V720H0Z" fill="${d?'#c9d0d9':'#07080b'}"/>`+l('M0 560C460 470 740 480 960 540C1180 480 1460 470 1920 560',.7)+`<path d="M0 0H1920V60C1400 130 520 130 0 60Z" fill="${d?'#b9c1cc':'#050609'}"/>`+l('M0 60C520 130 1400 130 1920 60',.45)}
+ else if(k=='grelha'){h=rc(0,0,1920,720,d?'#d5dae2':'#07080b')+rc(0,0,1920,720,'url(#gl)','opacity=".8"');for(let y=30,j=0;y<740;y+=54,j++)for(let x=j%2?64:32;x<1920;x+=64){const q=Math.min(1,Math.hypot(x-960,(y-360)*1.6)/1000),z=(8+q*12);h+=`<path transform="translate(${x} ${y}) scale(${z.toFixed(1)})" d="M0-1L.16-.09L.87.5L0 .19L-.87.5L-.16-.09Z" fill="${r()>.94?'var(--a)':d?'#8b94a1':'#aab0bb'}" opacity="${(.35+q*.5).toFixed(2)}"/>`}}
+ else if(k=='horizonte'){h=rc(0,0,1920,720,`url(#${d?'fad':'fan'})`);if(!d)for(let i=0;i<110;i++)h+=`<circle cx="${r()*1920|0}" cy="${r()*330|0}" r="${(.7+r()*1.5).toFixed(1)}" fill="#fff" opacity="${(.2+r()*.6).toFixed(2)}"/>`;
+  h+=[[1150,330,.10],[860,240,.16],[600,165,.26],[380,105,.4]].map(([x,y,o])=>`<ellipse cx="960" cy="470" rx="${x}" ry="${y}" fill="var(--a)" opacity="${o}"/>`).join('')+`<ellipse cx="960" cy="466" rx="230" ry="52" fill="#fff" opacity=".35"/><circle cx="960" cy="3060" r="2600" fill="${d?'#c3cad4':'#05070c'}"/>`+[[26,.16,'var(--a)'],[12,.4,'var(--a)'],[4,.95,'#ffd9d4']].map(([w,o,c])=>`<circle cx="960" cy="3060" r="2600" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`).join('')}
+ else if(k=='fibra')h=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`)+rc(0,0,1920,720,'url(#v)')+[[-60,300,.95],[270,56,.6],[350,18,.9],[1430,18,.9],[1480,56,.6],[1570,460,.95]].map(([x,w,o])=>`<path d="M${x+190} 0h${w}l-380 720h${-w}Z" fill="url(#r)" opacity="${o*(d?.75:.8)}"/>`).join('');
+ else if(k=='veloz'){h=rc(0,0,1920,720,`url(#${d?'fad':'fan'})`)+rc(0,0,1920,720,'url(#gl)');for(let i=0;i<150;i++){const g=r()*Math.PI*2,a=250+r()*560,b=a+60+r()*420,c=Math.cos(g),q=Math.sin(g)*.72,w=r();h+=`<path d="M${960+a*c|0} ${360+a*q|0}L${960+b*c|0} ${360+b*q|0}" stroke="${w>.55?'var(--a)':d?'#7d8794':'#fff'}" stroke-width="${(1.5+w*5).toFixed(1)}" stroke-linecap="round" opacity="${(.2+r()*.65).toFixed(2)}"/>`}}
+ else if(k=='preto')""")
+r("degrade:.6}","degrade:.6,aneis:.8,ambiente:.62,horizonte:.6,veloz:.6}")
 # ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
 r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")

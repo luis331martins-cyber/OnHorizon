@@ -66,6 +66,8 @@ public class MainActivity extends Activity implements LocationListener {
             for (String x : s) if (!java.util.Arrays.asList(AVISOS).contains(x)) f.addAction(x);
             if (f.countActions() > 0) h.post(() -> { if (!isDestroyed()) ouvirAvisos(f); });
         }).start();
+        IntentFilter t = new IntentFilter(Intent.ACTION_SCREEN_OFF); t.addAction(Intent.ACTION_SCREEN_ON); registerReceiver(ecra, t);
+        note("app aberta, " + SystemClock.elapsedRealtime() / 1000 + " s depois de o rádio arrancar");
         IntentFilter r = new IntentFilter(Versao.RESULTADO);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(instalador, r, RECEIVER_NOT_EXPORTED); else registerReceiver(instalador, r);
         obs = new ContentObserver(h) {
@@ -110,7 +112,7 @@ public class MainActivity extends Activity implements LocationListener {
         });
         if (mapa != null) mapa.fechar();
         android.widget.FrameLayout f = new android.widget.FrameLayout(this); mapa = new Mapa(this, f);
-        capa = new View(this); capa.setBackgroundResource(R.drawable.arranque); f.addView(capa); capaAt = SystemClock.elapsedRealtime();
+        caixa = f; capa = null; carregado = false; porCapa(); capaAt = SystemClock.elapsedRealtime();
         setContentView(f);
         // o motor da internet só entra depois de o símbolo estar no ecrã, para não haver um instante preto
         WebView w = web;
@@ -118,12 +120,41 @@ public class MainActivity extends Activity implements LocationListener {
         h.postDelayed(tirarCapa, 45000); // se o ecrã nunca avisar, a capa sai na mesma
     }
 
-    /** Símbolo do OnHorizon enquanto o ecrã abre. Os toques passam por baixo dele. */
+    /** Símbolo do OnHorizon enquanto o ecrã abre. Um toque tira-o, se o ecrã já estiver pronto. */
     private View capa;
     private long capaAt;
     private final Runnable tirarCapa = () -> {
         View v = capa; if (v == null) return; capa = null;
         v.animate().alpha(0).setDuration(350).withEndAction(() -> { if (v.getParent() != null) ((android.view.ViewGroup) v.getParent()).removeView(v); }).start();
+    };
+
+    // ---- quando o carro se desliga, muitos rádios só adormecem: ao acordar a app já está aberta, e o símbolo tem de ser posto outra vez
+    private android.widget.FrameLayout caixa;
+    private boolean carregado;
+    private static final long SIMBOLO = 6000;
+    private long apagadoAt, sono = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis();
+    private void porCapa() {
+        if (capa != null || caixa == null) return;
+        capa = new View(this); capa.setBackgroundResource(R.drawable.arranque); caixa.addView(capa);
+        capa.setOnClickListener(v -> { if (carregado) { h.removeCallbacks(tirarCapa); tirarCapa.run(); } });
+    }
+    private void acordou(long parado) {
+        apagadoAt = 0; note("ecrã ligado ao fim de " + parado / 1000 + " s");
+        if (!carregado) return; // ainda a abrir: a capa sai quando a página estiver pronta
+        if (parado > 15000) porCapa();
+        h.removeCallbacks(tirarCapa); h.postDelayed(tirarCapa, parado > 15000 ? SIMBOLO : 0);
+    }
+    /** O relógio que não para a dormir ganha avanço ao outro: a diferença é o tempo que o rádio dormiu. */
+    private void verSono() {
+        long d = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis(), dormiu = d - sono; sono = d;
+        if (apagadoAt > 0) { if (getSystemService(android.os.PowerManager.class).isInteractive()) acordou(SystemClock.elapsedRealtime() - apagadoAt); }
+        else if (dormiu > 15000) acordou(dormiu);
+    }
+    private final android.content.BroadcastReceiver ecra = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { apagadoAt = SystemClock.elapsedRealtime(); h.removeCallbacks(tirarCapa); porCapa(); }
+            else verSono();
+        }
     };
 
     /** A página e os ícones são servidos daqui; além da conta, tudo o resto é recusado. */
@@ -209,6 +240,7 @@ public class MainActivity extends Activity implements LocationListener {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            verSono();
             boolean mostrado = false; String quais = ""; int n = 0;
             for (int i = 0; i < STREAMS.length; i++) try {
                 int v = am.getStreamVolume(STREAMS[i]); Integer old = vols.put(i, v);
@@ -269,12 +301,12 @@ public class MainActivity extends Activity implements LocationListener {
         if (MediaService.self == null && l != null && l.contains(getPackageName() + "/")) try { android.service.notification.NotificationListenerService.requestRebind(new ComponentName(this, MediaService.class)); } catch (RuntimeException e) { note("música: " + e.getMessage()); }
     }
 
-    @Override protected void onResume() { super.onResume(); visible = true; h.postDelayed(this::religarMusica, 3000); web.onResume(); full(); vols.clear(); carro.esquecer(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
+    @Override protected void onResume() { super.onResume(); visible = true; verSono(); h.postDelayed(this::religarMusica, 3000); web.onResume(); full(); vols.clear(); carro.esquecer(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
         // voltou das definições com a autorização dada: segue sem novo toque
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
     @Override protected void onPause() { visible = false; h.removeCallbacks(tick); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); unregisterReceiver(ecra); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); js("window.goHome&&goHome()"); }
     @Override public void onBackPressed() { js("window.goHome&&goHome()"); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
@@ -460,10 +492,10 @@ public class MainActivity extends Activity implements LocationListener {
                 open(i, "Não há app de navegação para abrir isto");
             });
         }
-        /** O ecrã já está desenhado: a capa fica no mínimo 1,5 segundos, para se ver o símbolo. */
+        /** O ecrã já está desenhado: a capa fica no mínimo 6 segundos, para se ver o símbolo. */
         @JavascriptInterface public void pronto() {
             h.post(() -> { if (isDestroyed()) return; web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
-                @Override public void onComplete(long id) { h.removeCallbacks(tirarCapa); h.postDelayed(tirarCapa, Math.max(500, 1500 - (SystemClock.elapsedRealtime() - capaAt))); }
+                @Override public void onComplete(long id) { carregado = true; h.removeCallbacks(tirarCapa); if (apagadoAt == 0) h.postDelayed(tirarCapa, Math.max(500, SIMBOLO - (SystemClock.elapsedRealtime() - capaAt))); }
             }); });
         }
         @JavascriptInterface public void resetTrip() { km = secs = moving = max = 0; }
