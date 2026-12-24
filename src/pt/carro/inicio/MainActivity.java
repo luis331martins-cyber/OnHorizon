@@ -204,7 +204,23 @@ public class MainActivity extends Activity implements LocationListener {
         }
     };
 
-    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); full(); vols.clear(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
+    // ---- ecrã principal: no Android 10 ou mais recente aparece logo a pergunta; se o rádio a recusar sem a mostrar, abrem-se as definições
+    private long pedidoAt;
+    private void pedirPrincipal() {
+        if (Build.VERSION.SDK_INT >= 29 && !Voltar.principal(this)) try {
+            android.app.role.RoleManager r = getSystemService(android.app.role.RoleManager.class);
+            if (r != null && r.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) { pedidoAt = SystemClock.elapsedRealtime(); startActivityForResult(r.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 8); return; }
+        } catch (RuntimeException e) { note("principal: " + e.getMessage()); }
+        escolherPrincipal();
+    }
+    private void escolherPrincipal() { open(new Intent(Settings.ACTION_HOME_SETTINGS), "Procura Ecrã principal nas definições do rádio"); }
+    // depois de uma atualização, o Android por vezes esquece-se de voltar a ligar o serviço da música
+    private void religarMusica() {
+        String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        if (MediaService.self == null && l != null && l.contains(getPackageName() + "/")) try { android.service.notification.NotificationListenerService.requestRebind(new ComponentName(this, MediaService.class)); } catch (RuntimeException e) { note("música: " + e.getMessage()); }
+    }
+
+    @Override protected void onResume() { super.onResume(); visible = true; h.postDelayed(this::religarMusica, 3000); web.onResume(); full(); vols.clear(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
         // voltou das definições com a autorização dada: segue sem novo toque
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
@@ -223,6 +239,7 @@ public class MainActivity extends Activity implements LocationListener {
     }
     @Override protected void onActivityResult(int q, int r, Intent d) {
         if (q == 7 && picker != null) { picker.onReceiveValue(r == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null); picker = null; }
+        if (q == 8) { if (r != RESULT_OK && SystemClock.elapsedRealtime() - pedidoAt < 1200) escolherPrincipal(); else js("window.refresh&&refresh()"); }
     }
     @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { gps(); js("window.refresh&&refresh()"); }
 
@@ -385,6 +402,10 @@ public class MainActivity extends Activity implements LocationListener {
                 } else {
                     int kc = k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : k.equals("prev") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
                     am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc));
+                    if (m == null && k.equals("play")) {
+                        boolean antes = am.isMusicActive();
+                        h.postDelayed(() -> { if (am.isMusicActive() == antes) js("say('Toca em Rádio para ativar os botões');draw()"); }, 1500);
+                    }
                 }
             });
         }
@@ -432,8 +453,14 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void sys(String k) {
             Uri me = Uri.parse("package:" + getPackageName());
             switch (k) {
-                case "home": open(new Intent(Settings.ACTION_HOME_SETTINGS), "Procura Ecrã principal nas definições do rádio"); break;
-                case "listener": open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "home": h.post(MainActivity.this::pedirPrincipal); break;
+                case "listener":
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        // vai direto ao interruptor do OnHorizon; se o rádio não tiver esse ecrã, abre a lista
+                        Intent li = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(MainActivity.this, MediaService.class).flattenToString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        h.post(() -> { try { startActivity(li); } catch (RuntimeException e) { open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), "Este rádio não tem esse menu"); } });
+                    } else open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), "Este rádio não tem esse menu");
+                    break;
                 case "overlay": open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me), "Este rádio não tem esse menu"); break;
                 case "gps": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), "Este rádio não tem esse menu"); break;
                 case "voice": open(new Intent(Intent.ACTION_VOICE_COMMAND), "Não há assistente de voz neste rádio"); break;
