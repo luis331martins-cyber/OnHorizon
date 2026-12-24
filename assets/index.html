@@ -475,5 +475,6 @@ if(Rumo.limite)Rumo.limite(lim);
 // ao ligar o carro abre a app escolhida, se ninguém tocou entretanto no ecrã
 if(Rumo.arranque&&Rumo.arranque()&&arr)setTimeout(()=>{if(!tocado&&lab(arr)){say('A abrir '+lab(arr));draw();Rumo.launch(arr)}},5000);
 loadApps();if(!slots)auto();refresh();draw();setInterval(refresh,1000);
+{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}
 const wget=()=>{if(!WX||Date.now()-WX.at>30*6e4)Rumo.weather()};setTimeout(wget,4000);setInterval(wget,6e4);
 </script></body></html>

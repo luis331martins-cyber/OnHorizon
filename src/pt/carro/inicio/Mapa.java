@@ -97,7 +97,7 @@ final class Mapa {
       // se o mapa rebentar por falta de memória, o resto do ecrã continua
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { fechar(); return true; }
     });
-    caixa.addView(pagina);
+    caixa.addView(pagina, Math.min(1, caixa.getChildCount())); // por cima do ecrã e por baixo do símbolo de arranque
     Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(s.getUserAgentString());
     int versao = m.find() ? Integer.parseInt(m.group(1)) : 0;
     if (versao > 0 && versao < MINIMO)

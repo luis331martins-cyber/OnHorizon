@@ -94,10 +94,22 @@ public class MainActivity extends Activity implements LocationListener {
             }
         });
         if (mapa != null) mapa.fechar();
-        android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(web); mapa = new Mapa(this, f);
+        android.widget.FrameLayout f = new android.widget.FrameLayout(this); mapa = new Mapa(this, f);
+        capa = new View(this); capa.setBackgroundResource(R.drawable.arranque); f.addView(capa); capaAt = SystemClock.elapsedRealtime();
         setContentView(f);
-        web.loadUrl(ORIGIN + "index.html");
+        // o motor da internet só entra depois de o símbolo estar no ecrã, para não haver um instante preto
+        WebView w = web;
+        h.postDelayed(() -> { if (isDestroyed() || w != web) return; f.addView(w, 0); w.loadUrl(ORIGIN + "index.html"); }, 60);
+        h.postDelayed(tirarCapa, 45000); // se o ecrã nunca avisar, a capa sai na mesma
     }
+
+    /** Símbolo do OnDash enquanto o ecrã abre. Os toques passam por baixo dele. */
+    private View capa;
+    private long capaAt;
+    private final Runnable tirarCapa = () -> {
+        View v = capa; if (v == null) return; capa = null;
+        v.animate().alpha(0).setDuration(350).withEndAction(() -> { if (v.getParent() != null) ((android.view.ViewGroup) v.getParent()).removeView(v); }).start();
+    };
 
     /** A página e os ícones são servidos daqui; além da conta, tudo o resto é recusado. */
     private WebResourceResponse serve(Uri u) {
@@ -337,6 +349,12 @@ public class MainActivity extends Activity implements LocationListener {
                 if (!pacote.isEmpty()) try { startActivity(new Intent(i).setPackage(pacote).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (RuntimeException e) { }
                 open(i, "Não há app de navegação para abrir isto");
             });
+        }
+        /** O ecrã já está desenhado: a capa fica no mínimo 1,5 segundos, para se ver o símbolo. */
+        @JavascriptInterface public void pronto() {
+            h.post(() -> { if (isDestroyed()) return; web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override public void onComplete(long id) { h.removeCallbacks(tirarCapa); h.postDelayed(tirarCapa, Math.max(500, 1500 - (SystemClock.elapsedRealtime() - capaAt))); }
+            }); });
         }
         @JavascriptInterface public void resetTrip() { km = secs = moving = max = 0; }
         @JavascriptInterface public String versao() { return Versao.minha(MainActivity.this).versionName; }

@@ -424,6 +424,8 @@ $('dest-s').onclick=()=>{put('destFeito',dest.em);balao();
  const n=S[st.s][0]=='norteo',a=(slots&&slots[1]||[]).find(c=>c&&lab(c)&&c.indexOf('pt.rumo.app/')!=0);if(Rumo.destino)Rumo.destino(dest.t,n?'norteo':a?a.split('/')[0]:'')};
 $('dest-n').onclick=()=>{put('destFeito',dest.em);balao()};
 setInterval(()=>{if(st.a&&sol()!=st.day)""")
+# ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
+r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")
 s=re.sub(r"\.bar\{.*\n|^header,.*\n|^h1\{.*\n","",s,flags=re.M)
 assert '?.' not in re.sub(r'\?\.\d','',s) and '??' not in s

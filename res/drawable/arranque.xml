@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O que se vê enquanto o OnDash abre: o símbolo e o nome. O mesmo desenho serve a janela do Android e a capa por cima do ecrã, para não saltar. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/fundo"/>
+<item android:bottom="80px"><bitmap android:src="@drawable/simbolo" android:gravity="center"/></item>
+<item android:top="360px"><bitmap android:src="@drawable/nome" android:gravity="center"/></item></layer-list>
