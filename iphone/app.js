@@ -7,7 +7,7 @@ let ecras=Sinc.ler('ecras',null),recentes=Sinc.ler('recentes',[]);const ZONAS=[[
 const doAspeto=['fundo','centro','marca','estilo','cor','letra','botoes','tom','dia','auto'];
 const vI=()=>Object.assign(valores(),{ecras}),aI=n=>{if(Array.isArray(n.ecras)){ecras=n.ecras.filter(e=>e&&typeof e.n=='string'&&e.v);Sinc.guardar('ecras',ecras)}aplicar(n)};
 // dados de exemplo, só para a pré-visualização
-SY={listener:true,notif:3,fix:true,sats:12,bt:true,wifi:3,movel:4,tipo:'4G',media:{title:'Estrada Fora',artist:'Banda Exemplo',p:.36}};play=true;T[0][0]='Estrada Fora';T[0][1]='Banda Exemplo';spd=64;head=312;mov=Date.now()-498*6e4;trip={d:42.6,t:2820,m:2820,max:98};
+SY={musica:true,fix:true,sats:12,bt:true,wifi:3,movel:4,tipo:'4G'};play=true;T[0][0]='Música';T[0][1]='A tocar';spd=64;head=312;mov=Date.now()-498*6e4;trip={d:42.6,t:2820,m:2820,max:98};
 {const dias=[0,1,2,3].map(i=>new Date(Date.now()+i*864e5).toISOString().slice(0,10));WX={at:Date.now(),current:{temperature_2m:14,weather_code:1},daily:{time:dias,weather_code:[1,0,3,0],temperature_2m_max:[17,18,16,19],temperature_2m_min:[9,10,8,9]}}}
 const semApps=()=>!apps.length;
 function preparar(){apps=Array.isArray(carro.apps)?carro.apps.filter(a=>Array.isArray(a)&&typeof a[0]=='string'&&typeof a[1]=='string'):[]}

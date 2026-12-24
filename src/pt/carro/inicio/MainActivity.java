@@ -13,7 +13,6 @@ import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.location.*;
 import android.media.AudioManager;
-import android.media.session.MediaController;
 import android.net.*;
 import android.os.*;
 import android.provider.Settings;
@@ -121,7 +120,6 @@ public class MainActivity extends Activity implements LocationListener {
                 if (p.equals("/index.html")) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
                 if (p.matches("/[a-z]+\\.woff2")) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
                 if (p.startsWith("/icon/")) return new WebResourceResponse("image/png", null, new ByteArrayInputStream(icon(p.substring(6))));
-                if (p.equals("/art")) { MediaService m = MediaService.self; byte[] a = m == null ? null : m.artBytes(); if (a != null) return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(a)); }
             }
         } catch (Exception ignored) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
@@ -293,9 +291,7 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public String state() {
             JSONObject o = new JSONObject();
             try {
-                MediaService m = MediaService.self;
-                o.put("listener", m != null).put("notif", m == null ? 0 : m.count());
-                JSONObject md = m == null ? null : m.media(); if (md != null) o.put("media", md);
+                o.put("musica", am.isMusicActive());
                 o.put("gps", checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
                 o.put("fix", loc != null && SystemClock.elapsedRealtime() - locAt < 5000).put("sats", sats);
                 o.put("mov", moved).put("trip", new JSONObject().put("d", km).put("t", secs).put("m", moving).put("max", max));
@@ -323,14 +319,8 @@ public class MainActivity extends Activity implements LocationListener {
         }
         @JavascriptInterface public void media(String k) {
             h.post(() -> {
-                MediaService m = MediaService.self; MediaController c = m == null ? null : m.controller();
-                if (c != null) {
-                    MediaController.TransportControls t = c.getTransportControls();
-                    if (k.equals("next")) t.skipToNext(); else if (k.equals("prev")) t.skipToPrevious(); else if (MediaService.playing(c)) t.pause(); else t.play();
-                } else {
-                    int kc = k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : k.equals("prev") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc));
-                }
+                int kc = k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : k.equals("prev") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc));
             });
         }
         /** Lugar do Norteo no ecrã. l = 0 esconde-o, l < 0 fecha-o. */
@@ -378,7 +368,6 @@ public class MainActivity extends Activity implements LocationListener {
             Uri me = Uri.parse("package:" + getPackageName());
             switch (k) {
                 case "home": open(new Intent(Settings.ACTION_HOME_SETTINGS), "Procura Ecrã principal nas definições do rádio"); break;
-                case "listener": open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), "Este rádio não tem esse menu"); break;
                 case "overlay": open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me), "Este rádio não tem esse menu"); break;
                 case "gps": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), "Este rádio não tem esse menu"); break;
                 case "voice": open(new Intent(Intent.ACTION_VOICE_COMMAND), "Não há assistente de voz neste rádio"); break;
