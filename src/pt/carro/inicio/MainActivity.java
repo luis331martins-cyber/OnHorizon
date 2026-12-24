@@ -260,31 +260,55 @@ public class MainActivity extends Activity implements LocationListener {
     private boolean calado;
     private final AudioManager.OnAudioFocusChangeListener foco = f -> { if (f == AudioManager.AUDIOFOCUS_LOSS) calado = false; };
     private void tecla(int kc) { am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc)); }
+    private static boolean aArrancar(MediaController c) {
+        android.media.session.PlaybackState p = c.getPlaybackState(); int e = p == null ? 0 : p.getState();
+        return e == android.media.session.PlaybackState.STATE_PLAYING || e == android.media.session.PlaybackState.STATE_BUFFERING || e == android.media.session.PlaybackState.STATE_CONNECTING;
+    }
+    private MediaController musica() { MediaService m = MediaService.self; return m == null ? null : m.controller(); }
+    /** Já aconteceu o que se pediu? Conta o que a app diz; o Android só decide quando nenhuma se anuncia, porque há rádios que dizem ter sempre som. */
+    private boolean feito(boolean parar) { MediaController c = musica(); return c == null ? am.isMusicActive() != parar : aArrancar(c) != parar; }
+    private int pedido;
+    /** O play abriu a rádio: assim que ela começar a tocar, volta-se ao ecrã principal. Se a pessoa voltar antes, não se mexe em nada. */
+    private long voltarAte; private boolean saiu;
+    private final Runnable voltarDaRadio = new Runnable() {
+        @Override public void run() {
+            if (!visible) saiu = true;
+            if (isDestroyed() || saiu && visible || SystemClock.elapsedRealtime() > voltarAte) return;
+            MediaController c = musica();
+            if (saiu && c != null && MediaService.playing(c)) { note("a rádio toca: volta ao OnHorizon"); try { startActivity(new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (RuntimeException ignored) { } return; }
+            h.postDelayed(this, 700);
+        }
+    };
     @SuppressWarnings("deprecation")
     private void comando(String k) {
-        MediaService m = MediaService.self; MediaController c = m == null ? null : m.controller();
-        boolean som = am.isMusicActive(), toca = c != null && MediaService.playing(c);
-        // há som, mas a app que respondia está parada: não é essa que se está a ouvir
-        if (som && !toca) c = null;
+        MediaController c = musica();
         if (!k.equals("play")) {
             if (c == null) tecla(k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
             else if (k.equals("next")) c.getTransportControls().skipToNext(); else c.getTransportControls().skipToPrevious();
+            note((k.equals("next") ? "seguinte" : "anterior") + " → " + (c == null ? "tecla" : c.getPackageName()));
             return;
         }
-        boolean parar = som || toca;
-        if (!parar && calado) { calado = false; am.abandonAudioFocus(foco); note("play: som devolvido"); return; }
-        if (c == null) tecla(parar ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY);
-        else if (parar) c.getTransportControls().pause(); else c.getTransportControls().play();
-        note((parar ? "pausa" : "tocar") + " → " + (c == null ? "tecla" : c.getPackageName()));
-        boolean direto = c != null;
+        int eu = ++pedido;
+        if (calado) {
+            calado = false; am.abandonAudioFocus(foco); note("play: som devolvido");
+            // a OnAir continua a contar que toca enquanto está calada; as que pararam mesmo precisam do play
+            h.postDelayed(() -> { MediaController q = musica(); if (eu == pedido && q != null && !aArrancar(q)) q.getTransportControls().play(); }, 1200);
+            return;
+        }
+        // faz-se o que o botão mostra: a app da música manda, e o som do rádio só conta se nenhuma se anunciar
+        boolean parar = c == null ? am.isMusicActive() : aArrancar(c), direto = c != null;
+        int t = parar ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY;
+        if (!direto) tecla(t); else if (parar) c.getTransportControls().pause(); else c.getTransportControls().play();
+        note((parar ? "pausa" : "tocar") + " → " + (direto ? c.getPackageName() : "tecla") + (am.isMusicActive() ? ", há som" : ", sem som"));
         h.postDelayed(() -> {
-            if (am.isMusicActive() != parar) return;
-            if (direto) { tecla(parar ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY); note("não respondeu: tecla"); }
+            if (eu != pedido || feito(parar)) return;
+            if (direto) { tecla(t); note("não respondeu: tecla"); }
+            // uma rádio pela internet pode levar uns segundos a arrancar
             h.postDelayed(() -> {
-                if (am.isMusicActive() != parar) return;
+                if (eu != pedido || feito(parar)) return;
                 if (parar) { calado = am.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; note("não respondeu: pedido do som " + (calado ? "aceite" : "recusado")); }
-                else js("say('" + (MediaService.self == null ? "Toca em Rádio para ativar os botões" : "Nenhuma app respondeu: abre a rádio") + "');draw()");
-            }, 1500);
+                else if (visible) { note("ninguém respondeu: abre a rádio"); js("abrirRadio()"); voltarAte = SystemClock.elapsedRealtime() + 40000; saiu = false; h.postDelayed(voltarDaRadio, 1000); }
+            }, direto ? 3000 : 500);
         }, 1500);
     }
 
@@ -309,7 +333,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
     @Override protected void onPause() { visible = false; h.removeCallbacks(tick); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); unregisterReceiver(ecra); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); h.removeCallbacks(voltarDaRadio); unregisterReceiver(instalador); unregisterReceiver(ecra); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); js("window.goHome&&goHome()"); }
     @Override public void onBackPressed() { js("window.goHome&&goHome()"); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
@@ -449,9 +473,9 @@ public class MainActivity extends Activity implements LocationListener {
             JSONObject o = new JSONObject();
             try {
                 MediaService m = MediaService.self;
-                o.put("musica", am.isMusicActive());
+                o.put("musica", !calado && am.isMusicActive());
                 o.put("listener", m != null).put("notif", m == null ? 0 : m.count());
-                JSONObject md = m == null ? null : m.media(); if (md != null) o.put("media", md);
+                JSONObject md = m == null ? null : m.media(); if (md != null) { if (calado) md.put("playing", false); o.put("media", md); }
                 o.put("gps", checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
                 o.put("fix", loc != null && SystemClock.elapsedRealtime() - locAt < 5000).put("sats", sats);
                 o.put("mov", moved).put("trip", new JSONObject().put("d", km).put("t", secs).put("m", moving).put("max", max));
@@ -477,6 +501,9 @@ public class MainActivity extends Activity implements LocationListener {
             } catch (Exception e) { note("estado: " + e); }
             return o.toString();
         }
+        /** Segunda cópia das definições, escrita logo no disco: o navegador interno demora a gravar e pode perdê-las se a app for fechada. */
+        @JavascriptInterface public void copiar(String k, String v) { if (v != null && v.length() < 20000) getSharedPreferences("copias", MODE_PRIVATE).edit().putString(k, v).commit(); }
+        @JavascriptInterface public String copias() { return new JSONObject(getSharedPreferences("copias", MODE_PRIVATE).getAll()).toString(); }
         @JavascriptInterface public void media(String k) { h.post(() -> comando(k)); }
         /** Lugar do Norteo no ecrã. l = 0 esconde-o, l < 0 fecha-o. */
         @JavascriptInterface public void mapa(int x, int y, int l, int a) {

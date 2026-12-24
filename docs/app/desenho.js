@@ -4,7 +4,8 @@
 const $=i=>document.getElementById(i),s=null,X=960,Y=360,G=[3,10.5,18];
 const I={radio:'M4 9h16v11H4zM6 9l11-6M7 12h10M8 16.5h.01M13 16.5h4',nav:'M12 3l7 17-7-4-7 4z',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',phone:'M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500l2-2.500 5 2v3a3 3 0 0 1-3 3A16 16 0 0 1 3 6a3 3 0 0 1 3-3',web:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18',apps:G.map(y=>G.map(x=>`M${x} ${y}h3v3h-3z`).join('')).join(''),prev:'M18 5v14L8 12zM6 5v14',next:'M6 5v14l10-7zM18 5v14',play:'M8 5v14l11-7z',pause:'M8 5v14M16 5v14',sat:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11M12 10h.01',sig:'M4 20v-3M9 20v-7M14 20V9M19 20V4',bt:'M7 7l10 10-5 4V3l5 4L7 17',vol:'M4 9.500v5h4l5 4V5.500l-5 4zM16.500 9a4.200 4.200 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11',mudo:'M4 9.500v5h4l5 4V5.500l-5 4zM17 9.500l5 5M22 9.500l-5 5',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.500 1.500M18.500 18.500L20 20M4 20l1.500-1.500M18.500 5.500L20 4',cloud:'M7 19a4.500 4.500 0 0 1 0-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 18 19z',rain:'M7 15a4.200 4.200 0 0 1 0-8.500 6 6 0 0 1 11.500 1.500A3.600 3.600 0 0 1 18 15zM8 18l-1 3M12.500 18l-1 3M17 18l-1 3',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',set:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 9h.01'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cutt=(t,n)=>{t=[...String(t)];return esc(t.length>n?t.slice(0,n-1).join('').trim()+'…':t.join(''))};
-const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('ondash:'+k));return v===null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem('ondash:'+k,JSON.stringify(v));return true}catch(e){return false}};
+const copiar=()=>{};
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('ondash:'+k));return v===null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem('ondash:'+k,JSON.stringify(v));copiar(k);return true}catch(e){return false}};
 const N=['Rádio','Navegação','Música','Telefone','Internet','Apps'],IK=['radio','nav','music','phone','web','apps'];
 let apps=[],slots=get('slots',null),pick=null,page=0,ar=0,SY={},WX=get('wx',null),spd=null,head=-1,gpsAt=0,trip={d:0,t:0,m:0,max:0},mov=0,vmax=30;
 const loadApps=()=>{},lab=c=>{const a=apps.find(x=>x[1]==c);return a?a[0]:''};
@@ -48,8 +49,8 @@ const LG=[
 ['O teu logo','']];
 const S=[['ios','Tipo iPhone'],['vidro','Vidro'],['classico','Clássico'],['minimo','Mínimo'],['painel','Painel'],['lateral','Lateral'],['tres','Três mostradores'],['neon','Néon'],['duplo','Dois mostradores'],['barra','Barra'],['mosaico','Mosaico'],['relogio','Relógio grande'],['norteo','Relógio e Norteo']];
 let logo=get('logo',''),alvo='foto',st={l:0,b:0,m:0,s:0,c:0,f:0,i:2,h:18,a:false,n:false,day:false},play=false,open=-1,panel='',foto=get('foto',''),mute=false,toast='';
-try{const o=JSON.parse(localStorage['ondash:st']||'{}');for(const[k,n]of[['b',24],['m',9],['l',24],['s',13],['f',8],['i',3],['c',10],['h',24]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)st[k]=o[k];st.n=!!(o.n===undefined?o.day:o.n);st.a=!!o.a}catch{}
-const save=()=>{try{localStorage['ondash:st']=JSON.stringify(st)}catch(e){}Sinc.avisar()};
+try{const o=JSON.parse(localStorage['ondash:st']||'{}');for(const[k,n]of[['b',B.length],['m',9],['l',24],['s',13],['f',8],['i',3],['c',10],['h',24]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)st[k]=o[k];st.n=!!(o.n===undefined?o.day:o.n);st.a=!!o.a}catch{}
+const save=()=>{try{localStorage['ondash:st']=JSON.stringify(st);copiar('launcher2')}catch(e){}Sinc.avisar()};
 const pol=(r,a)=>[X+r*Math.cos(a*Math.PI/180),Y+r*Math.sin(a*Math.PI/180)].map(v=>+v.toFixed(1)),pt=(r,a)=>pol(r,a).join(' ');
 const sec=(r,R,a,b)=>`M${pt(R,a)}A${R} ${R} 0 0 1 ${pt(R,b)}L${pt(r,b)}A${r} ${r} 0 0 0 ${pt(r,a)}Z`;
 const arc=(r,a,b)=>`M${pt(r,a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(r,b)}`;

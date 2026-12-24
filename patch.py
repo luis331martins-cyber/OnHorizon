@@ -219,7 +219,7 @@ r('e&&e.focus()}}\nlet tm;','e&&e.focus()}porMapa()}\nlet tm;')
 r('(toast?`<g class="mute">','(toast?`<g class="mute"${S[st.s][0]==\'norteo\'&&!panel?\' transform="translate(-584 0)"\':\'\'}>')
 # ---- mais fundos (a foto fica no lugar 7, que já está guardado nos rádios)
 r("['foto','A tua foto']]","['foto','A tua foto'],['aurora','Aurora boreal'],['dunas','Dunas'],['floresta','Floresta'],['espaco','Espaço'],['tunel','Túnel'],['ondas','Ondas'],['couro','Couro'],['degrade','Degradê'],['chuva','Chuva no vidro'],['circuito','Pista'],['ponte','Ponte'],['neve','Neve'],['tropical','Praia'],['retro','Retro'],['madeira','Madeira'],['preto','Liso']]")
-r("['b',8]","['b',24]")
+r("['b',8]","['b',B.length]") # nunca um número fixo: cada fundo novo tem de ser aceite ao reabrir
 r(" else if(k=='carbono')",""" else if(k=='aurora'){const q=rnd(41);h=rc(0,0,1920,720,`url(#${d?'aud':'aun'})`)+(d?'':Array.from({length:130},()=>`<circle cx="${q()*1920|0}" cy="${q()*460|0}" r="${(q()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(q()*.6+.2).toFixed(2)}"/>`).join(''));
   [[120,'#3df0a0',.5],[190,'#2bd4c4',.4],[70,'#9a6bff',.38]].forEach(([y,c,o],j)=>{for(let i=0;i<64;i++){const x=i*31-20,t=y+j*40+Math.sin(i/7+j*2)*70,l=150+Math.sin(i/3.1+j)*60;h+=`<path d="M${x} ${t+l|0}L${x+26} ${t-l|0}h34L${x+36} ${t+l|0}Z" fill="${c}" opacity="${(o*(d?.5:1)*(.16+.12*Math.sin(i/2.3+j))).toFixed(3)}"/>`}});
   h+=`<path d="M0 560 220 470 400 540 640 430 860 540 1100 450 1330 550 1560 440 1760 530 1920 480V720H0Z" fill="${d?'#8fa9bd':'#0d1a2c'}"/><path d="M0 640 300 570 620 640 980 580 1360 650 1700 585 1920 630V720H0Z" fill="${d?'#6f8ca3':'#070f1b'}"/>`}
@@ -535,6 +535,20 @@ const fundoDe=(k,d,sk)=>{if(sk=='norteo'&&/^m(gig|luz|canto)$/.test(k))return ma
 # ao ligar o carro, quando o símbolo sai, a luz da marca acende aos poucos
 r("#bgs,#s{","@keyframes acende{0%,12%{opacity:0}18%{opacity:.5}24%{opacity:.12}34%{opacity:.65}40%{opacity:.35}100%{opacity:1}}.acender .neon{animation:acende 2.8s ease-out both}\n#bgs,#s{")
 r("function onGps(v,h){","function acender(){const e=$('bgs').parentNode;e.classList.add('acender');clearTimeout(acender.t);acender.t=setTimeout(()=>e.classList.remove('acender'),3200)}\nfunction onGps(v,h){")
+# o play sem nenhuma app a responder abre a rádio: a última que tocou ou a primeira do botão Rádio
+r("function acender(){","function abrirRadio(){const m=SY.media,a=m?apps.find(x=>x[1].startsWith(m.pkg+'/')):0,c=a?a[1]:slots&&slots[0].find(x=>lab(x));if(c){say('A abrir a rádio');Rumo.launch(c)}else choose(0,0);draw()}\nfunction acender(){")
+# botões principais: um toque abre logo a app predefinida (a primeira), pressionar mostra as outras
+r("else if(k[0]=='f')open=open==+k[1]?-1:+k[1];","else if(k[0]=='f'){const g=+k[1],c=slots&&slots[g].find(x=>lab(x));if(open==g&&!hold)open=-1;else if(hold||!c)open=g;else{open=-1;Rumo.launch(c)}}")
+r("if(dn.k[0]=='x'||panel=='apps'","if(dn.k[0]=='x'||!panel&&/^f[0-4]$/.test(dn.k)||panel=='apps'")
+# segunda cópia das definições, no Android e gravada na hora: é a que manda ao abrir
+r("const get=(k,d)=>{","""const COPIA=['launcher2','slots','arr','esc','dest','lim'],copiar=k=>{try{const v=localStorage.getItem(k);if(window.Rumo&&Rumo.copiar&&v!==null&&COPIA.indexOf(k)>=0)Rumo.copiar(k,v)}catch(e){}};
+try{const c=JSON.parse(window.Rumo&&Rumo.copias?Rumo.copias():'{}');COPIA.forEach(k=>{if(typeof c[k]=='string')localStorage.setItem(k,c[k]);else copiar(k)})}catch(e){}
+const get=(k,d)=>{""")
+r("localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};\nconst N=","localStorage.setItem(k,JSON.stringify(v));copiar(k);return true}catch(e){return false}};\nconst N=")
+r("localStorage.launcher2=JSON.stringify(st)}catch(e){}","localStorage.launcher2=JSON.stringify(st);copiar('launcher2')}catch(e){}")
+# num rádio lento o temporizador atrasa-se: conta a duração verdadeira do toque
+r("dn={k:dn0,x:e.clientX,","dn={k:dn0,t:e.timeStamp,x:e.clientX,")
+r(" if(d.k&&keyAt(e)==d.k)act(d.k)});"," if(d.k&&keyAt(e)==d.k)act(d.k,e.timeStamp-d.t>600&&(d.k[0]=='x'||!panel&&/^f[0-4]$/.test(d.k)||panel=='apps'&&!pick&&!verEsc&&/^a\\d/.test(d.k)))});")
 # fora da memória dos fundos: estes mudam com a marca
 r("const back=(k,d)=>","const back=(k,d)=>/^m(gig|luz|canto)$/.test(k)?marcaFundo(k,d):")
 r("+C[st.c][0]+foto.length;","+C[st.c][0]+foto.length+(/^m(gig|luz|canto)$/.test(B[st.b][0])?'m'+st.l+(st.l==23?logo.length:''):'');")

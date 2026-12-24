@@ -13,6 +13,8 @@ def r(a,b,n=1):
     global des
     assert des.count(a)==n,(des.count(a),a); des=des.replace(a,b)
 # noutro endereço há outras apps: tudo com o seu próprio prefixo
+# a segunda cópia é só do Android
+i=des.index("const COPIA="); j=des.index("const get=(k,d)",i); des=des[:i]+"const copiar=()=>{};\n"+des[j:]
 r("localStorage.getItem(k)","localStorage.getItem('ondash:'+k)"); r("localStorage.setItem(k,JSON.stringify(v))","localStorage.setItem('ondash:'+k,JSON.stringify(v))")
 des=des.replace('localStorage.launcher2',"localStorage['ondash:st']")
 r("s=$('s'),","s=null,"); r('href="icon/${encodeURI(c)}"','href="${ICO(c)}"')
