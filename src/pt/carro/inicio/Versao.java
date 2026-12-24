@@ -19,7 +19,7 @@ import java.net.URL;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Vê se há uma versão nova do OnDash e instala-a. O Android só aceita a atualização se vier assinada com a mesma chave. */
+/** Vê se há uma versão nova do OnHorizon e instala-a. O Android só aceita a atualização se vier assinada com a mesma chave. */
 final class Versao {
   static final String RESULTADO = "pt.carro.inicio.INSTALACAO";
   static String endereco = "https://luis331martins-cyber.github.io/OnDash/";

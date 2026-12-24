@@ -13,7 +13,7 @@ import android.widget.*;
 import java.util.Locale;
 import java.util.regex.*;
 
-/** O Norteo dentro do OnDash (estilo "Relógio e Norteo"). A voz e as regras são as da app do Norteo. */
+/** O Norteo dentro do OnHorizon (estilo "Relógio e Norteo"). A voz e as regras são as da app do Norteo. */
 final class Mapa {
   static final String SITIO = "luis331martins-cyber.github.io";
   static String endereco = "https://" + SITIO + "/norteo/";

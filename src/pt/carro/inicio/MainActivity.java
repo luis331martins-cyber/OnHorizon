@@ -103,7 +103,7 @@ public class MainActivity extends Activity implements LocationListener {
         h.postDelayed(tirarCapa, 45000); // se o ecrã nunca avisar, a capa sai na mesma
     }
 
-    /** Símbolo do OnDash enquanto o ecrã abre. Os toques passam por baixo dele. */
+    /** Símbolo do OnHorizon enquanto o ecrã abre. Os toques passam por baixo dele. */
     private View capa;
     private long capaAt;
     private final Runnable tirarCapa = () -> {
@@ -370,7 +370,7 @@ public class MainActivity extends Activity implements LocationListener {
             if (p.getInt("arranque", 0) == n) return false;
             p.edit().putInt("arranque", n).apply(); return true;
         }
-        /** Ecrã apagado: baixa o brilho ao mínimo só enquanto o OnDash está à frente. */
+        /** Ecrã apagado: baixa o brilho ao mínimo só enquanto o OnHorizon está à frente. */
         @JavascriptInterface public void apagar(boolean sim) {
             h.post(() -> { android.view.WindowManager.LayoutParams a = getWindow().getAttributes(); a.screenBrightness = sim ? 0.01f : -1f; getWindow().setAttributes(a); });
         }

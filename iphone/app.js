@@ -41,7 +41,7 @@ function corpo(){
   }else if(aba=='g'){const g=ecras||[];
     c.innerHTML='<p>Guarda o ecrã como está agora e volta a ele quando quiseres.</p><button class="b" id="gecra">Guardar este ecrã</button>'+`<div id="grelha">${g.map((e,i)=>`<div><button class="o" style="width:100%" data-p="${i}"><i>${mostra(e.v)}</i>${esc(e.n)}</button><button class="r" style="display:block;margin:auto;padding:0 12px" data-q="${i}" aria-label="Apagar ${esc(e.n)}">Apagar</button></div>`).join('')}</div>`;
   }else if(aba=='a'){
-    c.innerHTML=semApps()?'<h2>Falta ligar o carro</h2><p>No rádio, abre o OnDash, toca na roda dentada e em Conta e iPhone, e entra com esta conta. Depois aparecem aqui as apps que lá tens.</p><button class="b" id="ver">Procurar outra vez</button>'
+    c.innerHTML=semApps()?'<h2>Falta ligar o carro</h2><p>No rádio, abre o OnHorizon, toca na roda dentada e em Conta e iPhone, e entra com esta conta. Depois aparecem aqui as apps que lá tens.</p><button class="b" id="ver">Procurar outra vez</button>'
       :[...N.slice(0,5),'Favoritos'].map((n,i)=>{const g=i==5?6:i;return`<div class="sec"><h2>${n}</h2>${slots[g].map((k,j)=>{const a=lab(k);return`<button class="linha" data-x="${g}${j}">${a?`<img src="${ICO(k)}" alt="">`:'<span class="v">+</span>'}<span>${esc(a||'Escolher app')}</span></button>`}).join('')}</div>`}).join('');
   }
 }
@@ -49,11 +49,11 @@ function corpo(){
 const mostra=v=>{const a=Object.assign({},st);for(const k in NOMES){const[x,l,i]=NOMES[k],j=l.findIndex(q=>q[i]===v[k]);if(j>=0)st[x]=j}st.day=v.auto?sol():!!v.dia;const r=svg('0 0 1920 720',quadro(S[st.s][0]));const cor=st.c==9&&TONS[v.tom]?TONS[v.tom]:C[st.c],dia=st.day;Object.assign(st,a);return r.replace('class="s"',`class="s${dia?' day':''}" style="--a:${cor[0]};--d:${cor[1]}"`)};
 function destinos(){const c=$('corpo'),q=$('dq')?$('dq').value:'',e=dest,ha=e&&Date.now()-e.em<432e5;
   c.innerHTML=`<h2>Enviar destino para o carro</h2><p>Escreve uma morada ou o nome de um sítio. No carro aparece um aviso com o botão Ir.</p><input class="campo" id="dq" placeholder="Morada ou sítio" aria-label="Morada ou sítio" maxlength="200" enterkeyhint="send" autocomplete="off"><button class="b" id="denviar">Enviar para o carro</button>`
-   +(ha?`<div class="grupo"><div class="op"><span>${esc(e.t)}<small>${(carro.recebido||0)>=e.em?'Já chegou ao carro':semApps()?'Guardado. Falta ligar o carro a esta conta':'Enviado. Chega quando o OnDash estiver aberto e com internet'}</small></span></div></div>`:'')
+   +(ha?`<div class="grupo"><div class="op"><span>${esc(e.t)}<small>${(carro.recebido||0)>=e.em?'Já chegou ao carro':semApps()?'Guardado. Falta ligar o carro a esta conta':'Enviado. Chega quando o OnHorizon estiver aberto e com internet'}</small></span></div></div>`:'')
    +(recentes.length?'<h3>Recentes</h3>'+recentes.map((t,i)=>`<button class="linha" data-r="${i}"><span>${esc(t)}</span></button>`).join(''):'');$('dq').value=q}
 function enviarDestino(t){t=t.trim().slice(0,200);if(!t){$('dq').focus();return}dest={t,em:Date.now()};put('dest',dest);recentes=[t].concat(recentes.filter(x=>x!=t)).slice(0,6);Sinc.guardar('recentes',recentes);$('dq').value='';$('dq').blur();Sinc.avisar();draw()}
 function doCarro(){const c=$('corpo');
-  if(semApps()||lim===null){c.innerHTML='<h2>Falta ligar o carro</h2><p>'+(semApps()?'No rádio, abre o OnDash, toca na roda dentada e em Conta e iPhone, e entra com esta conta.':'Atualiza o OnDash no rádio para a versão 1.6: roda dentada e Atualizar.')+' Depois mudas aqui as definições do carro.</p><button class="b" id="ver">Procurar outra vez</button>';return}
+  if(semApps()||lim===null){c.innerHTML='<h2>Falta ligar o carro</h2><p>'+(semApps()?'No rádio, abre o OnHorizon, toca na roda dentada e em Conta e iPhone, e entra com esta conta.':'Atualiza o OnHorizon no rádio para a versão 1.6: roda dentada e Atualizar.')+' Depois mudas aqui as definições do carro.</p><button class="b" id="ver">Procurar outra vez</button>';return}
   const e=esc0||[];
   c.innerHTML=`<div class="sec"><h2>Aviso de velocidade</h2><p>Apita e acende a margem do ecrã acima deste limite.</p><div class="velos" role="group" aria-label="Limite">${LIMS.map(l=>`<button data-l="${l}" aria-pressed="${lim==l}">${l||'Não'}</button>`).join('')}</div></div>
   <div class="sec"><h2>Ao ligar o carro, abrir</h2><button class="linha" data-x="90">${lab(arr)?`<img src="${ICO(arr)}" alt="">`:'<span class="v">+</span>'}<span>${esc(lab(arr)||'Nenhuma app')}</span></button></div>
@@ -110,7 +110,7 @@ const VERSAO='ondash-v'+document.body.dataset.v,nr=v=>v.replace('ondash-v','');
 function pintarDef(){
   $('dconta').textContent=Sinc.quem()||'';const h=Sinc.ler('quando',0);
   $('dsinc').textContent=Sinc.estado()?Sinc.explicar(Sinc.estado()):h?'Atualizado às '+new Date(h).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'';
-  $('dcarro').textContent=semApps()?'Ainda não ligado. No rádio, toca na roda dentada e em Conta e iPhone.':(carro.versao?'OnDash '+carro.versao+', ':'')+apps.length+' apps';
+  $('dcarro').textContent=semApps()?'Ainda não ligado. No rádio, toca na roda dentada e em Conta e iPhone.':(carro.versao?'OnHorizon '+carro.versao+', ':'')+apps.length+' apps';
   document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n=='2'?st.a:!st.a&&(b.dataset.n=='1')==st.day));
 }
 async function publicada(){const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const v=/VERSAO="(ondash-v[\d.]+)"/.exec(await r.text());if(!v)throw Error('versao');return v[1]}

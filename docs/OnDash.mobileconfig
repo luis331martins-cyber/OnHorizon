@@ -436,9 +436,9 @@
 			<key>IsRemovable</key>
 			<true/>
 			<key>Label</key>
-			<string>OnDash</string>
+			<string>OnHorizon</string>
 			<key>PayloadDisplayName</key>
-			<string>OnDash</string>
+			<string>OnHorizon</string>
 			<key>PayloadIdentifier</key>
 			<string>pt.carro.inicio.icone</string>
 			<key>PayloadType</key>
@@ -454,13 +454,13 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Põe o OnDash no ecrã principal. Não muda mais nada no iPhone.</string>
+	<string>Põe o OnHorizon no ecrã principal. Não muda mais nada no iPhone.</string>
 	<key>PayloadDisplayName</key>
-	<string>OnDash</string>
+	<string>OnHorizon</string>
 	<key>PayloadIdentifier</key>
 	<string>pt.carro.inicio.iphone</string>
 	<key>PayloadOrganization</key>
-	<string>OnDash</string>
+	<string>OnHorizon</string>
 	<key>PayloadRemovalDisallowed</key>
 	<false/>
 	<key>PayloadType</key>

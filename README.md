@@ -1,4 +1,4 @@
-# OnDash
+# OnHorizon
 O ecrã principal (launcher) do rádio Android do carro, e a app do iPhone que o configura.
 - **Instalar:** https://luis331martins-cyber.github.io/OnDash/ (`docs/`): `OnDash.apk` no rádio, `OnDash.mobileconfig` no iPhone.
 - **Conta:** a do Norteo. As definições ficam em `households/RUMO…/files/ondash`, cada uma no seu campo; as imagens em `ondash-foto` e `ondash-logo`; as apps do rádio em `ondash-carro`.

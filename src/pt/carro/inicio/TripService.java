@@ -14,7 +14,7 @@ public class TripService extends Service {
             getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("viagem", "Viagem", NotificationManager.IMPORTANCE_MIN));
             b = new Notification.Builder(this, "viagem");
         } else b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
-        startForeground(1, b.setSmallIcon(R.drawable.ic_nota).setContentTitle("OnDash").setContentText("A registar a viagem").build());
+        startForeground(1, b.setSmallIcon(R.drawable.ic_nota).setContentTitle("OnHorizon").setContentText("A registar a viagem").build());
         return START_NOT_STICKY;
     }
 }
