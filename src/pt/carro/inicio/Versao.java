@@ -22,7 +22,7 @@ import org.json.JSONObject;
 /** Vê se há uma versão nova do OnHorizon e instala-a. O Android só aceita a atualização se vier assinada com a mesma chave. */
 final class Versao {
   static final String RESULTADO = "pt.carro.inicio.INSTALACAO";
-  static String endereco = "https://luis331martins-cyber.github.io/OnDash/";
+  static String endereco = "https://luis331martins-cyber.github.io/OnHorizon/";
   final int codigo;
   final String nome;
   private Versao(int c, String n) { codigo = c; nome = n; }
@@ -46,7 +46,7 @@ final class Versao {
   void instalar(Context c) throws IOException {
     File f = new File(c.getCacheDir(), "ondash.apk");
     try {
-      try (OutputStream o = new FileOutputStream(f)) { copiar(endereco + "OnDash.apk?v=" + codigo, o, 50000000); }
+      try (OutputStream o = new FileOutputStream(f)) { copiar(endereco + "OnHorizon.apk?v=" + codigo, o, 50000000); }
       PackageInfo p = c.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
       // logo depois de publicar, a internet pode ainda dar o ficheiro antigo
       if (p == null || !p.packageName.equals(c.getPackageName()) || p.versionCode != codigo) throw new IOException("ficheiro errado");

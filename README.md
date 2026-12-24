@@ -1,6 +1,6 @@
 # OnHorizon
 O ecrã principal (launcher) do rádio Android do carro, e a app do iPhone que o configura.
-- **Instalar:** https://luis331martins-cyber.github.io/OnDash/ (`docs/`): `OnDash.apk` no rádio, `OnDash.mobileconfig` no iPhone.
+- **Instalar:** https://luis331martins-cyber.github.io/OnHorizon/ (`docs/`): `OnHorizon.apk` no rádio, `OnHorizon.mobileconfig` no iPhone.
 - **Conta:** a do Norteo. As definições ficam em `households/RUMO…/files/ondash`, cada uma no seu campo; as imagens em `ondash-foto` e `ondash-logo`; as apps do rádio em `ondash-carro`.
 - **Carro:** `assets/index.html` é o ecrã; `src/` trata de música, GPS, volume, apps e meteorologia (Open-Meteo, com a posição arredondada a 1 km). Android 7 ou mais recente.
 - **iPhone:** `iphone/`. `iphone.py` cria `docs/` e reaproveita o desenho do carro. O rádio e o iPhone têm a mesma versão: ao mudar ficheiros, subir `versionCode` e `versionName` no manifesto. `docs/versao.json` avisa o rádio e `sw.js` avisa o iPhone.

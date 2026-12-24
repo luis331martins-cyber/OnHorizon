@@ -2,7 +2,7 @@
 import base64,os,plistlib,re,shutil,uuid
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 MF=open('AndroidManifest.xml').read(); V=re.search('versionName="([^"]+)',MF).group(1) # a mesma versão no rádio e no iPhone
-COD=int(re.search(r'versionCode="(\d+)',MF).group(1)); URL='https://luis331martins-cyber.github.io/OnDash/'
+COD=int(re.search(r'versionCode="(\d+)',MF).group(1)); URL='https://luis331martins-cyber.github.io/OnHorizon/'
 s=open('assets/index.html').read()
 css=s[s.index('<style>')+7:s.index('</style>')]
 js=s[s.index('<script>')+8:s.index('</script></body>')]
@@ -37,7 +37,7 @@ for y in range(im.height):
     c=px[im.width//2,y] if y<130 or y>890 else px[128,y]
     for x in range(im.width): g[x,y]=(c[0],c[1],c[2],255)
 f.alpha_composite(im); q=f.convert('RGB').resize((512,512),Image.LANCZOS); q.save('docs/icone.png'); q.resize((180,180),Image.LANCZOS).save('docs/app/icone.png')
-shutil.copy('rumo.apk','docs/OnDash.apk'); shutil.copy('iphone/instalar.html','docs/index.html'); open('docs/.nojekyll','w').close()
+shutil.copy('rumo.apk','docs/OnHorizon.apk'); shutil.copy('iphone/instalar.html','docs/index.html'); open('docs/.nojekyll','w').close()
 u=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,URL+n)).upper()
-plistlib.dump({'PayloadContent':[{'FullScreen':True,'Icon':open('docs/app/icone.png','rb').read(),'IsRemovable':True,'Label':'OnHorizon','PayloadDisplayName':'OnHorizon','PayloadIdentifier':'pt.carro.inicio.icone','PayloadType':'com.apple.webClip.managed','PayloadUUID':u('icone'),'PayloadVersion':1,'Precomposed':True,'URL':URL+'app/'}],'PayloadDescription':'Põe o OnHorizon no ecrã principal. Não muda mais nada no iPhone.','PayloadDisplayName':'OnHorizon','PayloadIdentifier':'pt.carro.inicio.iphone','PayloadOrganization':'OnHorizon','PayloadRemovalDisallowed':False,'PayloadType':'Configuration','PayloadUUID':u('perfil'),'PayloadVersion':1},open('docs/OnDash.mobileconfig','wb'))
+plistlib.dump({'PayloadContent':[{'FullScreen':True,'Icon':open('docs/app/icone.png','rb').read(),'IsRemovable':True,'Label':'OnHorizon','PayloadDisplayName':'OnHorizon','PayloadIdentifier':'pt.carro.inicio.icone','PayloadType':'com.apple.webClip.managed','PayloadUUID':u('icone'),'PayloadVersion':1,'Precomposed':True,'URL':URL+'app/'}],'PayloadDescription':'Põe o OnHorizon no ecrã principal. Não muda mais nada no iPhone.','PayloadDisplayName':'OnHorizon','PayloadIdentifier':'pt.carro.inicio.iphone','PayloadOrganization':'OnHorizon','PayloadRemovalDisallowed':False,'PayloadType':'Configuration','PayloadUUID':u('perfil'),'PayloadVersion':1},open('docs/OnHorizon.mobileconfig','wb'))
 open('docs/versao.json','w').write('{"codigo":%d,"nome":"%s"}\n'%(COD,V))
