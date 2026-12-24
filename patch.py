@@ -424,6 +424,19 @@ $('dest-s').onclick=()=>{put('destFeito',dest.em);balao();
  const n=S[st.s][0]=='norteo',a=(slots&&slots[1]||[]).find(c=>c&&lab(c)&&c.indexOf('pt.rumo.app/')!=0);if(Rumo.destino)Rumo.destino(dest.t,n?'norteo':a?a.split('/')[0]:'')};
 $('dest-n').onclick=()=>{put('destFeito',dest.em);balao()};
 setInterval(()=>{if(st.a&&sol()!=st.day)""")
+# ---- 2.4: fundo próprio no estilo do Norteo (a cena fica atrás do relógio, não atrás do mapa) e cartão da música que mostra o rádio
+r("#bgs,#s{","#bgs.luz{filter:brightness(1.55) saturate(1.2)}#s.nt rect[fill='url(#g)']{fill-opacity:.58}#s.nt rect[width='672']{fill-opacity:.74!important}#s.nt.day rect[fill='url(#g)']{fill-opacity:.7}\n#bgs,#s{")
+r("function ios(bk,mk,op){","""// onde está o centro de cada cena, e quanto se aperta para caber nos 748 px à esquerda do mapa
+const FOCO={mar:430,tropical:1230},APERTO={estrada:.54,ponte:.56,circuito:.62,neve:.6,aurora:.6,ondas:.6,tunel:.7,degrade:.6};
+const fundoDe=(k,d,sk)=>{const b=back(k,d);if(sk!='norteo')return b;const q=APERTO[k]||1,x=374-(FOCO[k]||960)*q;return`<g transform="translate(${x} 0) scale(${q} 1)">${b}</g><g transform="translate(${3840*q+x} 0) scale(${-q} 1)">${b}</g>`};
+const ouvir=(x,y,w,h)=>btn('ouvir',T[tr][0]+', '+T[tr][1],rc(x,y,w,h,'transparent','class="f" rx="30"'));
+function ios(bk,mk,op){""")
+r("let h=mute?back(bk,st.day):'';const c=core","let h=mute?fundoDe(bk,st.day,sk):'';const c=core")
+r("const bk=st.b+''+st.day+C[st.c][0]+foto.length;if(bk!=bgk){bgk=bk;$('bgs').innerHTML=back(B[st.b][0],st.day)}","const n=S[st.s][0]=='norteo',bk=st.b+''+st.day+n+C[st.c][0]+foto.length;s.classList.toggle('nt',n);if(bk!=bgk){bgk=bk;$('bgs').setAttribute('class',n&&!st.day&&!['retro','foto','mar','neve'].includes(B[st.b][0])?'luz':'');$('bgs').innerHTML=fundoDe(B[st.b][0],st.day,S[st.s][0])}")
+r("+cmd(584,417,84,34)))","+ouvir(46,350,478,134)+cmd(584,417,84,34)))")
+r("play=!!(m&&m.playing);T[0][0]=m?m.title||lab2(m.pkg):'Nada a tocar';T[0][1]=m?m.artist:SY.listener?'Abre uma app de música':'Ativa nas Definições';","play=m?!!m.playing:!!SY.musica;T[0][0]=m?m.title||lab2(m.pkg):'Rádio';T[0][1]=m?m.artist||(m.title?lab2(m.pkg):''):!SY.listener?'Toca para ativar':play?'A tocar':'Toca para ouvir';")
+r(" else if(k=='conta')conta();",""" else if(k=='conta')conta();
+ else if(k=='ouvir'){const m=SY.media,a=m?apps.find(x=>x[1].startsWith(m.pkg+'/')):0,c=a?a[1]:slots[0].find(x=>lab(x));if(!m&&!SY.listener)Rumo.sys('listener');else if(c)Rumo.launch(c);else choose(0,0)}""")
 # ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
 r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")

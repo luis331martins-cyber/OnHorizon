@@ -21,7 +21,7 @@ $('ecra').innerHTML=svg('0 0 1920 720',quadro(S[st.s][0]));mute=true;
   corpo();mute=false;slots=g;pintar();mostrarEstado();
 }
 const svg=(v,b)=>`<svg class="s" viewBox="${v}" aria-hidden="true">${b}</svg>`;
-const quadro=k=>{const m=mute;mute=false;const h=home(k,B[st.b][0],M[st.m][0],-1);mute=m;return back(B[st.b][0],st.day)+h.replace(/ role="button" tabindex="0"/g,'')};
+const quadro=k=>{const m=mute;mute=false;const h=home(k,B[st.b][0],M[st.m][0],-1);mute=m;return fundoDe(B[st.b][0],st.day,k)+h.replace(/ role="button" tabindex="0"/g,'')};
 const mini1=k=>`<circle cx="960" cy="360" r="209" fill="url(#q)" stroke="url(#r)" stroke-width="5"/>${centre(k)}`;
 function corpo(){
   $('zonas').innerHTML=ZONAS.map(([k,n])=>`<button role="tab" data-z="${k}" aria-selected="${k==zona}">${n}</button>`).join('');$('ecra').hidden=$('abas').hidden=zona!='a';

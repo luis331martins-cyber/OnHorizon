@@ -294,6 +294,7 @@ public class MainActivity extends Activity implements LocationListener {
             JSONObject o = new JSONObject();
             try {
                 MediaService m = MediaService.self;
+                o.put("musica", am.isMusicActive());
                 o.put("listener", m != null).put("notif", m == null ? 0 : m.count());
                 JSONObject md = m == null ? null : m.media(); if (md != null) o.put("media", md);
                 o.put("gps", checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
