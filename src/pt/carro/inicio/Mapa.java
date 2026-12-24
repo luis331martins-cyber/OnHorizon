@@ -21,7 +21,9 @@ final class Mapa {
   static final String PONTE = "(function(){if(!window.speechSynthesis){"
       + "window.SpeechSynthesisUtterance=function(t){this.text=t};"
       + "window.speechSynthesis={getVoices:function(){return JSON.parse(AndroidVoz.vozes())},cancel:function(){AndroidVoz.calar()},speak:function(u){AndroidVoz.falar(String(u.text),u.voice?u.voice.name:'',u.rate||1)}}}"
-      + "if(document.head&&!document.getElementById('apk')){var s=document.createElement('style');s.id='apk';s.textContent='#instalar{display:none!important}:root{--col:330px!important}';document.head.appendChild(s)}})()";
+      + "if(document.head&&!document.getElementById('apk')){var s=document.createElement('style');s.id='apk';s.textContent='#instalar{display:none!important}:root{--col:330px!important}';document.head.appendChild(s)}"
+      // a janela começa com a pesquisa recolhida na lupa; se a abrires, fica como a deixaste
+      + "try{if(localStorage.getItem('gps:mini')===null){localStorage.setItem('gps:mini','true');var p=document.getElementById('pega');if(p&&p.onclick)p.onclick()}}catch(e){}})()";
 
   /** A janela mede sempre 418 de altura para a página, seja qual for a densidade do rádio: é a medida em que o Norteo
       usa o arranjo dos rádios largos, com a pesquisa em baixo e a velocidade ao lado. */
@@ -70,7 +72,7 @@ final class Mapa {
     relogio.removeCallbacks(escrever);
     if (pagina == null || procura.isEmpty()) return;
     if (++vezes > 60) { procura = ""; return; }
-    pagina.evaluateJavascript("(function(t){var q=document.getElementById('q');if(!q||!q.oninput)return false;q.focus();q.value=t;q.oninput();return true})(" + org.json.JSONObject.quote(procura) + ")",
+    pagina.evaluateJavascript("(function(t){var q=document.getElementById('q');if(!q||!q.oninput)return false;q.value=t;if(q.onfocus)q.onfocus();q.focus();q.oninput();return true})(" + org.json.JSONObject.quote(procura) + ")",
         r -> { if ("true".equals(r)) procura = ""; else relogio.postDelayed(escrever, 1000); });
   }
 
