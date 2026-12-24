@@ -7,6 +7,7 @@
 html,body{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #bgs.luz{filter:brightness(1.55) saturate(1.2)}#s.nt rect[fill='url(#g)']{fill-opacity:.58}#s.nt rect[width='672']{fill-opacity:.74!important}#s.nt.day rect[fill='url(#g)']{fill-opacity:.7}
 .agulha{transition:transform .5s linear}
+@keyframes acende{0%,12%{opacity:0}18%{opacity:.5}24%{opacity:.12}34%{opacity:.65}40%{opacity:.35}100%{opacity:1}}.acender .neon{animation:acende 2.8s ease-out both}
 #bgs,#s{position:fixed;top:0;left:0;width:100%;height:100%}
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -322,7 +323,7 @@ function marcaFundo(k,d,n){const i=st.l,me=LG[i]&&LG[i][0]=='Mercedes-Benz',meu=
  let h=rc(0,0,1920,720,`url(#${d?'fad':'fan'})`);
  if(k=='mgig'){const x=n?374:960,z=n?LZ[i]*2.3:LZ[i]*4;return h+(me?`<g opacity="${d?.5:.42}" transform="translate(${x} 360) scale(${n?6.2:7.5}) translate(${-X} ${-Y})">${estrela(200)}</g>`:px(x,360,z,()=>`fill="${d?'#5b6473':'url(#me)'}" opacity=".26"`,.3))}
  if(k=='mluz'){const x=n?374:960,z=n?LZ[i]*1.95:LZ[i]*2.9;h+=rc(0,0,1920,720,'url(#gl)','opacity=".45"');if(meu)return h+px(x,360,z,()=>'',.4);
-  return h+[[30,.05],[16,.09],[7,.2],[2.5,.75]].map(([w,o])=>{const c=q=>`fill="none" stroke="var(--a)" stroke-width="${w*q}" opacity="${o}" stroke-linejoin="round"`;return me?`<g transform="translate(${x} 360) scale(${z/200})" ${c(200/z)}><circle r="95"/><path d="M${Q(13)}Z"/></g>`:px(x,360,z,c,1)}).join('')}
+  return h+'<g class="neon">'+(d?[[30,.06],[16,.12],[8,.9],[2.5,1,'#fff']]:[[92,.045],[66,.06],[44,.08],[28,.13],[17,.24],[10,.95],[4,1,'#fff']]).map(([w,o,k])=>{const c=q=>`fill="none" stroke="${k||'var(--a)'}" stroke-width="${w*q}" opacity="${o}" stroke-linejoin="round"`;return me?`<g transform="translate(${x} 360) scale(${z/200})" ${c(200/z)}><circle r="95"/><path d="M${Q(13)}Z"/></g>`:px(x,360,z,c,1)}).join('')+'</g>'+(n?`<radialGradient id="sm"><stop offset=".5" stop-color="${d?'#e6e9ee':'#0a0507'}" stop-opacity="${d?.8:.86}"/><stop offset="1" stop-color="${d?'#e6e9ee':'#0a0507'}" stop-opacity="0"/></radialGradient><ellipse cx="376" cy="208" rx="330" ry="172" fill="url(#sm)"/>`+rc(40,344,672,146,d?'#e6e9ee':'#0a0507','rx="52" opacity=".72"'):'')}
  h+=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`);const x=n?624:1480,y=n?600:560,z=n?1000:1400,c=d?'#9aa2ae':'#3a3f4a',b=d?'#f4f6fa':'#8b93a3';
  if(me)return h+`<g transform="translate(${x} ${y}) scale(${z/200})"><g opacity="${d?.25:.55}" transform="translate(1.2 1.6)"><circle r="95" fill="none" stroke="#000" stroke-width="11"/><path d="M${Q(17)}Z" fill="#000"/></g><circle r="95" fill="none" stroke="${c}" stroke-width="10"/><path d="M${Q(17)}Z" fill="${c}" stroke="${b}" stroke-width=".7"/><circle r="100" fill="none" stroke="${b}" stroke-width=".7"/><circle r="90" fill="none" stroke="var(--a)" stroke-width=".9"/></g>`;
  return h+(meu?'':px(x+9,y+12,z,()=>`fill="#000" opacity="${d?.25:.55}"`))+px(x,y,z,q=>`fill="${c}" stroke="${b}" stroke-width="${3*q}"`,.6)}
@@ -499,6 +500,7 @@ let acima=false;function margem(){acima=!!lim&&spd!==null&&spd>(acima?lim:lim+3)
 function goHome(){closeAll();draw();balao()}
 function onVol(v,m){vol=v;vmax=m||30;clearTimeout(vt);if(panel){if(!diagOn)say('Volume '+v)}else{toast='';volOn=true;vt=setTimeout(()=>{volOn=false;draw()},2000)}draw()}
 const kmh=()=>Math.min(240,spd===null?0:spd),agulha=()=>{document.querySelectorAll('.agulha').forEach(e=>{e.style.transform=`translate(960px,690px) rotate(${kmh()/30*21.5-176}deg)`})};
+function acender(){const e=$('bgs').parentNode;e.classList.add('acender');clearTimeout(acender.t);acender.t=setTimeout(()=>e.classList.remove('acender'),3200)}
 function onGps(v,h){if(v<1.5)v=0;const ch=spd===null||Math.round(v)!=Math.round(spd)||Math.abs(h-head)>1;spd=v;gpsAt=Date.now();if(h>=0&&v>3)head=h;margem();agulha();if(ch)mini()}
 function onWeather(w){w.at=Date.now();WX=w;put('wx',w);draw()}
 const mini=()=>{const e=$('ce');if(e&&!volOn&&!panel&&open<0)e.innerHTML=centre(M[st.m][0]);if(['tres','duplo'].includes(S[st.s][0])&&!panel)lados(M[st.m][0]).forEach((k,i)=>{const e=$('lado'+i);if(e)e.innerHTML=centre(k)})};

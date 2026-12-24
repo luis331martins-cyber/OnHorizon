@@ -123,8 +123,10 @@ public class MainActivity extends Activity implements LocationListener {
     /** Símbolo do OnHorizon enquanto o ecrã abre. Um toque tira-o, se o ecrã já estiver pronto. */
     private View capa;
     private long capaAt;
+    private boolean acende = true;
     private final Runnable tirarCapa = () -> {
         View v = capa; if (v == null) return; capa = null;
+        if (acende) js("window.acender&&acender()"); // o fundo Marca em luz acende aos poucos
         v.animate().alpha(0).setDuration(350).withEndAction(() -> { if (v.getParent() != null) ((android.view.ViewGroup) v.getParent()).removeView(v); }).start();
     };
 
@@ -141,7 +143,8 @@ public class MainActivity extends Activity implements LocationListener {
     private void acordou(long parado) {
         apagadoAt = 0; note("ecrã ligado ao fim de " + parado / 1000 + " s");
         if (!carregado) return; // ainda a abrir: a capa sai quando a página estiver pronta
-        if (parado > 15000) porCapa();
+        acende = parado > 15000;
+        if (acende) porCapa();
         h.removeCallbacks(tirarCapa); h.postDelayed(tirarCapa, parado > 15000 ? SIMBOLO : 0);
     }
     /** O relógio que não para a dormir ganha avanço ao outro: a diferença é o tempo que o rádio dormiu. */
