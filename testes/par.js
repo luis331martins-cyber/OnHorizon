@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURI(q.url.split('?')[0]);const m
 const b=await chromium.launch(),erros=[],bases=()=>{window.BASES={auth:'http://127.0.0.1:9099/identitytoolkit.googleapis.com',token:'http://127.0.0.1:9099/securetoken.googleapis.com',dados:'http://127.0.0.1:8080'}};
 const cc=await b.newContext({viewport:{width:1920,height:720},bypassCSP:true}),ci=await b.newContext({...devices['iPhone 13'],bypassCSP:true});
 for(const c of [cc,ci]){await c.addInitScript(bases);c.on('page',p=>{p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()=='error'&&!/404/.test(m.text())&&erros.push(m.text()))})}
-await cc.addInitScript(a=>{window.Rumo={apps:()=>JSON.stringify(a),state:()=>JSON.stringify({musica:true,gps:true,net:'Wi-Fi'}),diag:()=>'[]',media(){},sys(){},launch(){},destino(...a){window.foi=a},limite(l){window.lm=l},weather(){},resetTrip(){}}},APPS);
+await cc.addInitScript(a=>{window.Rumo={apps:()=>JSON.stringify(a),state:()=>JSON.stringify({listener:true,notif:0,gps:true,net:'Wi-Fi'}),diag:()=>'[]',media(){},sys(){},launch(){},destino(...a){window.foi=a},limite(l){window.lm=l},weather(){},resetTrip(){}}},APPS);
 cc.setDefaultTimeout(8000);ci.setDefaultTimeout(8000);const carro=await cc.newPage(),tel=await ci.newPage(),U='http://localhost:8123/';
 await carro.goto(U+'carro/index.html');await tel.goto(U+'app/');
 const nome='teste'+Date.now(),ok=t=>console.log('ok  '+t),foto=async(p,n)=>O&&p.screenshot({path:`${O}/${n}.png`});

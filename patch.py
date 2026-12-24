@@ -430,12 +430,4 @@ r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")
 s=re.sub(r"\.bar\{.*\n|^header,.*\n|^h1\{.*\n","",s,flags=re.M)
 assert '?.' not in re.sub(r'\?\.\d','',s) and '??' not in s
 s=s.replace(" format('woff2');"," format('woff2');font-display:swap;")
-# ---- sem ler notificações: o Play Protect bloqueia essa autorização em apps fora da Play Store.
-# Os botões da música funcionam na mesma; o nome da música é que não se consegue saber.
-r("['home','listener','overlay','gps']","['home','overlay','gps']")
-r("['listener','Música e notificações','Mostrar e controlar a música'],","")
-r("${ic('bell',0,-10,38,'t')+tx(SY.listener?SY.notif:'--',26,0,30,o)+ic('sat',104,-10,38,'t')+tx(SY.fix?SY.sats:'--',132,0,30,o)}","${ic('sat',52,-10,38,'t')+tx(SY.fix?SY.sats:'--',80,0,30,o)}")
-r("play=!!(m&&m.playing)","play=m?!!m.playing:!!SY.musica")
-r(":'Nada a tocar';T[0][1]=",":'Música';T[0][1]=")
-r(":SY.listener?'Abre uma app de música':'Ativa nas Definições'",":play?'A tocar':'Em pausa'")
 open('assets/index.html','w').write(s)
