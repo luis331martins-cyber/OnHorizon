@@ -34,6 +34,16 @@ public class MediaService extends NotificationListenerService {
             return l.isEmpty() ? null : l.get(0);
         } catch (Exception e) { return null; }
     }
+    /** Para o Diagnóstico: apps com som e o estado de cada uma. */
+    String sessoes() {
+        try {
+            StringBuilder s = new StringBuilder();
+            for (MediaController c : ((MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE)).getActiveSessions(new ComponentName(this, MediaService.class))) {
+                PlaybackState p = c.getPlaybackState(); s.append(' ').append(c.getPackageName()).append(playing(c) ? " a tocar" : " estado " + (p == null ? "?" : p.getState())).append(';');
+            }
+            return s.length() == 0 ? "nenhuma app se anuncia" : s.toString().trim();
+        } catch (Exception e) { return "erro " + e.getMessage(); }
+    }
     static boolean playing(MediaController c) {
         PlaybackState p = c.getPlaybackState();
         return p != null && p.getState() == PlaybackState.STATE_PLAYING;

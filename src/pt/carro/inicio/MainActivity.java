@@ -56,7 +56,16 @@ public class MainActivity extends Activity implements LocationListener {
         createWeb();
         IntentFilter q = new IntentFilter();
         for (String x : AVISOS) q.addAction(x);
-        try { if (Build.VERSION.SDK_INT >= 33) registerReceiver(avisos, q, RECEIVER_EXPORTED); else registerReceiver(avisos, q); } catch (RuntimeException e) { note("avisos: " + e.getMessage()); }
+        ouvirAvisos(q);
+        new Thread(() -> {
+            VolumeCarro.procurar();
+            java.util.Set<String> s;
+            try { s = VolumeCarro.avisos(getApplicationContext()); } catch (RuntimeException e) { note("avisos do rádio: " + e.getMessage()); return; }
+            nAvisos = s.size();
+            IntentFilter f = new IntentFilter();
+            for (String x : s) if (!java.util.Arrays.asList(AVISOS).contains(x)) f.addAction(x);
+            if (f.countActions() > 0) h.post(() -> { if (!isDestroyed()) ouvirAvisos(f); });
+        }).start();
         IntentFilter r = new IntentFilter(Versao.RESULTADO);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(instalador, r, RECEIVER_NOT_EXPORTED); else registerReceiver(instalador, r);
         obs = new ContentObserver(h) {
@@ -150,6 +159,11 @@ public class MainActivity extends Activity implements LocationListener {
     // Os nomes do fabricante são tentativas: não há documentação, e os que não existirem nunca chegam.
     private static final String[] AVISOS = {"android.media.VOLUME_CHANGED_ACTION", "android.media.MASTER_VOLUME_CHANGED_ACTION", "android.media.STREAM_MUTE_CHANGED_ACTION", "android.media.MASTER_MUTE_CHANGED_ACTION",
         "com.microntek.VOLUME_CHANGED", "com.microntek.VOLUME_SET", "com.microntek.irkeyDown", "com.microntek.irkeyUp", "com.nwd.action.ACTION_VOLUME_CHANGED", "com.syu.volume.changed"};
+    private volatile int nAvisos = -1;
+    private void ouvirAvisos(IntentFilter q) {
+        try { if (Build.VERSION.SDK_INT >= 33) registerReceiver(avisos, q, RECEIVER_EXPORTED); else registerReceiver(avisos, q); } catch (RuntimeException e) { note("avisos: " + e.getMessage()); }
+    }
+    private final VolumeCarro carro = new VolumeCarro();
     private int topo = 30;
     private void externo(int v) {
         topo = Math.max(topo, v > 40 ? 100 : v > 30 ? 40 : 30);
@@ -186,7 +200,7 @@ public class MainActivity extends Activity implements LocationListener {
                     for (String l; (l = r.readLine()) != null; ) { int k = l.indexOf("]: ["); if (k > 0) n.put(l.substring(1, k), l.substring(k + 4).replaceAll("]$", "")); }
                 }
                 Map<String, String> o = props;
-                if (o != null) for (Map.Entry<String, String> e : n.entrySet()) { String x = o.get(e.getKey()); if (!e.getValue().equals(x)) note("propriedade " + e.getKey() + ": " + x + " → " + e.getValue()); }
+                if (o != null) for (Map.Entry<String, String> e : n.entrySet()) { String x = o.get(e.getKey()); if (!e.getValue().equals(x) && !e.getKey().contains("signalstrength")) note("propriedade " + e.getKey() + ": " + x + " → " + e.getValue()); }
                 props = n;
             } catch (IOException | RuntimeException e) { note("propriedades: " + e.getMessage()); }
             aLer = false;
@@ -195,14 +209,49 @@ public class MainActivity extends Activity implements LocationListener {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            boolean mostrado = false;
+            boolean mostrado = false; String quais = ""; int n = 0;
             for (int i = 0; i < STREAMS.length; i++) try {
                 int v = am.getStreamVolume(STREAMS[i]); Integer old = vols.put(i, v);
-                if (old != null && old != v) { note("volume " + NAMES[i] + ": " + old + " → " + v); if (!mostrado) { mostrado = true; js("window.onVol&&onVol(" + v + "," + am.getStreamMaxVolume(STREAMS[i]) + ")"); } }
+                if (old != null && old != v) { n++; if (!mostrado) { quais = "volume " + NAMES[i] + ": " + old + " → " + v; mostrado = true; js("window.onVol&&onVol(" + v + "," + am.getStreamMaxVolume(STREAMS[i]) + ")"); } }
             } catch (Exception ignored) { }
+            if (n > 0) note(quais + (n > 1 ? " (e mais " + (n - 1) + " canais)" : ""));
+            int[] m = carro.mudou();
+            if (m != null) { note("volume do rádio: " + m[0] + "/" + m[1]); js("window.onVol&&onVol(" + m[0] + "," + m[1] + ")"); }
             h.postDelayed(this, 200);
         }
     };
+
+    // ---- botões da música: primeiro a app que está a tocar, depois a tecla do Android e, para parar, pede-se o som
+    private boolean calado;
+    private final AudioManager.OnAudioFocusChangeListener foco = f -> { if (f == AudioManager.AUDIOFOCUS_LOSS) calado = false; };
+    private void tecla(int kc) { am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc)); }
+    @SuppressWarnings("deprecation")
+    private void comando(String k) {
+        MediaService m = MediaService.self; MediaController c = m == null ? null : m.controller();
+        boolean som = am.isMusicActive(), toca = c != null && MediaService.playing(c);
+        // há som, mas a app que respondia está parada: não é essa que se está a ouvir
+        if (som && !toca) c = null;
+        if (!k.equals("play")) {
+            if (c == null) tecla(k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+            else if (k.equals("next")) c.getTransportControls().skipToNext(); else c.getTransportControls().skipToPrevious();
+            return;
+        }
+        boolean parar = som || toca;
+        if (!parar && calado) { calado = false; am.abandonAudioFocus(foco); note("play: som devolvido"); return; }
+        if (c == null) tecla(parar ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY);
+        else if (parar) c.getTransportControls().pause(); else c.getTransportControls().play();
+        note((parar ? "pausa" : "tocar") + " → " + (c == null ? "tecla" : c.getPackageName()));
+        boolean direto = c != null;
+        h.postDelayed(() -> {
+            if (am.isMusicActive() != parar) return;
+            if (direto) { tecla(parar ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY); note("não respondeu: tecla"); }
+            h.postDelayed(() -> {
+                if (am.isMusicActive() != parar) return;
+                if (parar) { calado = am.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; note("não respondeu: pedido do som " + (calado ? "aceite" : "recusado")); }
+                else js("say('" + (MediaService.self == null ? "Toca em Rádio para ativar os botões" : "Nenhuma app respondeu: abre a rádio") + "');draw()");
+            }, 1500);
+        }, 1500);
+    }
 
     // ---- ecrã principal: no Android 10 ou mais recente aparece logo a pergunta; se o rádio a recusar sem a mostrar, abrem-se as definições
     private long pedidoAt;
@@ -220,7 +269,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (MediaService.self == null && l != null && l.contains(getPackageName() + "/")) try { android.service.notification.NotificationListenerService.requestRebind(new ComponentName(this, MediaService.class)); } catch (RuntimeException e) { note("música: " + e.getMessage()); }
     }
 
-    @Override protected void onResume() { super.onResume(); visible = true; h.postDelayed(this::religarMusica, 3000); web.onResume(); full(); vols.clear(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
+    @Override protected void onResume() { super.onResume(); visible = true; h.postDelayed(this::religarMusica, 3000); web.onResume(); full(); vols.clear(); carro.esquecer(); h.removeCallbacks(tick); h.post(tick); gps(); js("window.refresh&&refresh()");
         // voltou das definições com a autorização dada: segue sem novo toque
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
@@ -393,22 +442,7 @@ public class MainActivity extends Activity implements LocationListener {
             } catch (Exception e) { note("estado: " + e); }
             return o.toString();
         }
-        @JavascriptInterface public void media(String k) {
-            h.post(() -> {
-                MediaService m = MediaService.self; MediaController c = m == null ? null : m.controller();
-                if (c != null) {
-                    MediaController.TransportControls t = c.getTransportControls();
-                    if (k.equals("next")) t.skipToNext(); else if (k.equals("prev")) t.skipToPrevious(); else if (MediaService.playing(c)) t.pause(); else t.play();
-                } else {
-                    int kc = k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : k.equals("prev") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, kc)); am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, kc));
-                    if (m == null && k.equals("play")) {
-                        boolean antes = am.isMusicActive();
-                        h.postDelayed(() -> { if (am.isMusicActive() == antes) js("say('Toca em Rádio para ativar os botões');draw()"); }, 1500);
-                    }
-                }
-            });
-        }
+        @JavascriptInterface public void media(String k) { h.post(() -> comando(k)); }
         /** Lugar do Norteo no ecrã. l = 0 esconde-o, l < 0 fecha-o. */
         @JavascriptInterface public void mapa(int x, int y, int l, int a) {
             h.post(() -> {
@@ -485,6 +519,9 @@ public class MainActivity extends Activity implements LocationListener {
             for (int i = 0; i < 6; i++) try { s.append(NAMES[i]).append(' ').append(am.getStreamVolume(STREAMS[i])).append('/').append(am.getStreamMaxVolume(STREAMS[i])).append("  "); } catch (Exception ignored) { }
             a.put(s.toString().trim());
             a.put("Volume fixo: " + (am.isVolumeFixed() ? "sim" : "não") + " · sobre outras apps: " + (Settings.canDrawOverlays(MainActivity.this) ? "sim" : "não") + " · versão " + Versao.minha(MainActivity.this).versionName);
+            a.put("Volume do rádio:" + VolumeCarro.resumo() + " · avisos encontrados: " + (nAvisos < 0 ? "à procura" : "" + nAvisos));
+            MediaService ms = MediaService.self;
+            a.put("Som: " + (am.isMusicActive() ? "ativo" : "parado") + " · " + (ms == null ? "sem autorização da música" : ms.sessoes()));
             StringBuilder q = new StringBuilder("Apps do rádio:");
             try {
                 java.util.TreeSet<String> t = new java.util.TreeSet<>();

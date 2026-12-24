@@ -23,6 +23,7 @@ class VolumeWatcher implements Runnable {
     private final Handler h = new Handler(Looper.getMainLooper());
     private final AudioManager am;
     private int last = -1;
+    private final VolumeCarro carro = new VolumeCarro();
     private LinearLayout box; private TextView num; private ProgressBar bar;
     private final Runnable hide = this::remove;
 
@@ -35,6 +36,8 @@ class VolumeWatcher implements Runnable {
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             if (last >= 0 && v != last && !MainActivity.visible) show(v, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             last = v;
+            int[] m = carro.mudou();
+            if (m != null && !MainActivity.visible) show(m[0], m[1]);
         } catch (Exception ignored) { }
         h.postDelayed(this, 250);
     }
