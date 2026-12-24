@@ -11,5 +11,5 @@ $BT/d8 --release --min-api 24 --lib $PF/android.jar --output out/dex $(find out/
 (cd out/dex && zip -q ../u.apk classes.dex)
 $BT/zipalign -f 4 out/u.apk out/a.apk
 [ -f chave.p12 ] || { head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > chave.txt; keytool -genkeypair -keystore chave.p12 -storetype PKCS12 -storepass "$(cat chave.txt)" -alias rumo -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Rumo; }
-$BT/apksigner sign --ks chave.p12 --ks-key-alias rumo --ks-pass file:chave.txt --out rumo.apk out/a.apk
-$BT/apksigner verify -v rumo.apk | head -4; ls -la rumo.apk
+$BT/apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 21 --ks chave.p12 --ks-key-alias rumo --ks-pass file:chave.txt --out rumo.apk out/a.apk
+$BT/apksigner verify -v --min-sdk-version 21 rumo.apk | head -4; ls -la rumo.apk
