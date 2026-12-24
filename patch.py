@@ -437,6 +437,9 @@ r("+cmd(584,417,84,34)))","+ouvir(46,350,478,134)+cmd(584,417,84,34)))")
 r("play=!!(m&&m.playing);T[0][0]=m?m.title||lab2(m.pkg):'Nada a tocar';T[0][1]=m?m.artist:SY.listener?'Abre uma app de música':'Ativa nas Definições';","play=m?!!m.playing:!!SY.musica;T[0][0]=m?m.title||lab2(m.pkg):'Rádio';T[0][1]=m?m.artist||(m.title?lab2(m.pkg):''):!SY.listener?'Toca para ativar':play?'A tocar':'Toca para ouvir';")
 r(" else if(k=='conta')conta();",""" else if(k=='conta')conta();
  else if(k=='ouvir'){const m=SY.media,a=m?apps.find(x=>x[1].startsWith(m.pkg+'/')):0,c=a?a[1]:slots[0].find(x=>lab(x));if(!m&&!SY.listener)Rumo.sys('listener');else if(c)Rumo.launch(c);else choose(0,0)}""")
+# ---- 2.5: diagnóstico do volume com mais linhas de cabeçalho
+r("""<rect class="f" x="1400" y="30" width="236" height="76" rx="38" fill="url(#g)" stroke="var(--l)"/>${tx('Voltar',1518,79,32,mid,600)}""","""<rect class="f" x="1660" y="118" width="216" height="70" rx="35" fill="url(#g)" stroke="var(--l)"/>${tx('Voltar',1768,164,32,mid,600)}""")
+r("DG().slice(0,16)","DG().slice(0,17)"); r("x0,212+i*32,25,i<3?","x0,206+i*31,24,i<6?")
 # ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
 r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")

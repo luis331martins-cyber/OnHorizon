@@ -42,8 +42,8 @@ public class MainActivity extends Activity implements LocationListener {
     private volatile int sats;
     private final LinkedList<String> log = new LinkedList<>();
     private final Map<Integer, Integer> vols = new HashMap<>();
-    private static final int[] STREAMS = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM, AudioManager.STREAM_VOICE_CALL};
-    private static final String[] NAMES = {"música", "sistema", "toque", "notificação", "alarme", "chamada"};
+    private static final int[] STREAMS = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM, AudioManager.STREAM_VOICE_CALL, 6, 7, 8, 9, 10, 11};
+    private static final String[] NAMES = {"música", "sistema", "toque", "notificação", "alarme", "chamada", "canal 6", "canal 7", "canal 8", "canal 9", "canal 10", "canal 11"};
     private GnssStatus.Callback gnss;
     private ContentObserver obs;
 
@@ -54,6 +54,9 @@ public class MainActivity extends Activity implements LocationListener {
         moved = getPreferences(MODE_PRIVATE).getLong("moved", 0);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         createWeb();
+        IntentFilter q = new IntentFilter();
+        for (String x : AVISOS) q.addAction(x);
+        try { if (Build.VERSION.SDK_INT >= 33) registerReceiver(avisos, q, RECEIVER_EXPORTED); else registerReceiver(avisos, q); } catch (RuntimeException e) { note("avisos: " + e.getMessage()); }
         IntentFilter r = new IntentFilter(Versao.RESULTADO);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(instalador, r, RECEIVER_NOT_EXPORTED); else registerReceiver(instalador, r);
         obs = new ContentObserver(h) {
@@ -62,6 +65,9 @@ public class MainActivity extends Activity implements LocationListener {
                 String v = "?";
                 try (Cursor c = getContentResolver().query(u, new String[]{"value"}, null, null, null)) { if (c != null && c.moveToFirst()) v = c.getString(0); } catch (Exception ignored) { }
                 note("definição " + u.getPath() + " = " + v);
+                String k = u.getLastPathSegment();
+                // as "volume_..." são do próprio Android e já se veem nos canais
+                if (k != null && k.toLowerCase(Locale.ROOT).contains("vol") && !k.startsWith("volume_") && v != null && v.matches("\\d{1,3}")) externo(Integer.parseInt(v));
             }
         };
         for (Uri u : new Uri[]{Settings.System.CONTENT_URI, Settings.Global.CONTENT_URI, Settings.Secure.CONTENT_URI})
@@ -140,11 +146,59 @@ public class MainActivity extends Activity implements LocationListener {
         synchronized (log) { log.addFirst(new java.text.SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date()) + "  " + s); while (log.size() > 40) log.removeLast(); }
     }
 
+    // ---- volume mudado fora dos canais do Android: definições do rádio ou avisos do fabricante. Só serve para mostrar a barra.
+    // Os nomes do fabricante são tentativas: não há documentação, e os que não existirem nunca chegam.
+    private static final String[] AVISOS = {"android.media.VOLUME_CHANGED_ACTION", "android.media.MASTER_VOLUME_CHANGED_ACTION", "android.media.STREAM_MUTE_CHANGED_ACTION", "android.media.MASTER_MUTE_CHANGED_ACTION",
+        "com.microntek.VOLUME_CHANGED", "com.microntek.VOLUME_SET", "com.microntek.irkeyDown", "com.microntek.irkeyUp", "com.nwd.action.ACTION_VOLUME_CHANGED", "com.syu.volume.changed"};
+    private int topo = 30;
+    private void externo(int v) {
+        topo = Math.max(topo, v > 40 ? 100 : v > 30 ? 40 : 30);
+        if (visible) js("window.onVol&&onVol(" + v + "," + topo + ")"); else TripService.volume(v, topo);
+    }
+    private final android.content.BroadcastReceiver avisos = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            StringBuilder s = new StringBuilder(); int achado = -1;
+            try {
+                Bundle b = i.getExtras();
+                if (b != null) for (String k : b.keySet()) {
+                    Object o = b.get(k); s.append(' ').append(k.substring(k.lastIndexOf('.') + 1)).append('=').append(o);
+                    if (o instanceof Integer && k.toLowerCase(Locale.ROOT).contains("vol") && (Integer) o >= 0 && (Integer) o <= 100) achado = (Integer) o;
+                }
+            } catch (RuntimeException e) { s.append(" ilegível"); }
+            String a = String.valueOf(i.getAction());
+            // este é o aviso do próprio Android: os canais já o mostram
+            if (!a.equals("android.media.VOLUME_CHANGED_ACTION")) note("aviso " + a.substring(a.lastIndexOf('.') + 1) + s);
+            if (achado >= 0 && !a.startsWith("android.media.")) externo(achado);
+        }
+    };
+    // ---- só com o Diagnóstico aberto: propriedades do sistema que mudam quando se mexe no volume
+    private Map<String, String> props; private volatile long propsAt; private volatile boolean aLer;
+    private void lerProps() {
+        long t = SystemClock.elapsedRealtime();
+        if (aLer) return;
+        if (t - propsAt > 5000) props = null;
+        propsAt = t; aLer = true;
+        new Thread(() -> {
+            Map<String, String> n = new HashMap<>();
+            try {
+                java.lang.Process p = new ProcessBuilder("getprop").redirectErrorStream(true).start();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+                    for (String l; (l = r.readLine()) != null; ) { int k = l.indexOf("]: ["); if (k > 0) n.put(l.substring(1, k), l.substring(k + 4).replaceAll("]$", "")); }
+                }
+                Map<String, String> o = props;
+                if (o != null) for (Map.Entry<String, String> e : n.entrySet()) { String x = o.get(e.getKey()); if (!e.getValue().equals(x)) note("propriedade " + e.getKey() + ": " + x + " → " + e.getValue()); }
+                props = n;
+            } catch (IOException | RuntimeException e) { note("propriedades: " + e.getMessage()); }
+            aLer = false;
+        }).start();
+    }
+
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            boolean mostrado = false;
             for (int i = 0; i < STREAMS.length; i++) try {
                 int v = am.getStreamVolume(STREAMS[i]); Integer old = vols.put(i, v);
-                if (old != null && old != v) { note("volume " + NAMES[i] + ": " + old + " → " + v); if (i == 0) js("onVol(" + v + "," + am.getStreamMaxVolume(STREAMS[0]) + ")"); }
+                if (old != null && old != v) { note("volume " + NAMES[i] + ": " + old + " → " + v); if (!mostrado) { mostrado = true; js("window.onVol&&onVol(" + v + "," + am.getStreamMaxVolume(STREAMS[i]) + ")"); } }
             } catch (Exception ignored) { }
             h.postDelayed(this, 200);
         }
@@ -155,7 +209,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
     @Override protected void onPause() { visible = false; h.removeCallbacks(tick); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); unregisterReceiver(instalador); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); js("window.goHome&&goHome()"); }
     @Override public void onBackPressed() { js("window.goHome&&goHome()"); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
@@ -401,8 +455,19 @@ public class MainActivity extends Activity implements LocationListener {
             PackageInfo w = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
             a.put("WebView " + (w == null ? "?" : w.versionName) + " · " + Build.DISPLAY);
             StringBuilder s = new StringBuilder("Volumes: ");
-            for (int i = 0; i < STREAMS.length; i++) try { s.append(NAMES[i]).append(' ').append(am.getStreamVolume(STREAMS[i])).append('/').append(am.getStreamMaxVolume(STREAMS[i])).append("  "); } catch (Exception ignored) { }
+            for (int i = 0; i < 6; i++) try { s.append(NAMES[i]).append(' ').append(am.getStreamVolume(STREAMS[i])).append('/').append(am.getStreamMaxVolume(STREAMS[i])).append("  "); } catch (Exception ignored) { }
             a.put(s.toString().trim());
+            a.put("Volume fixo: " + (am.isVolumeFixed() ? "sim" : "não") + " · sobre outras apps: " + (Settings.canDrawOverlays(MainActivity.this) ? "sim" : "não") + " · versão " + Versao.minha(MainActivity.this).versionName);
+            StringBuilder q = new StringBuilder("Apps do rádio:");
+            try {
+                java.util.TreeSet<String> t = new java.util.TreeSet<>();
+                for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0))
+                    if ((r.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 && !r.activityInfo.packageName.matches("com\\.(google|android)\\..*")) t.add(r.activityInfo.packageName);
+                for (String x : t) q.append(' ').append(x);
+            } catch (RuntimeException e) { q.append(" ?"); }
+            for (int i = 0; i < q.length() && i < 240; i += 120) a.put(q.substring(i, Math.min(q.length(), i + 120)));
+            lerProps();
+            if (log.isEmpty()) a.put("Ainda sem sinais. Mexe no volume.");
             synchronized (log) { for (String x : log) a.put(x); }
             return a.toString();
         }

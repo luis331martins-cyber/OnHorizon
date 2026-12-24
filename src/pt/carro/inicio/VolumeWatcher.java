@@ -33,7 +33,7 @@ class VolumeWatcher implements Runnable {
     @Override public void run() {
         try {
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-            if (last >= 0 && v != last && !MainActivity.visible) show(v);
+            if (last >= 0 && v != last && !MainActivity.visible) show(v, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
             last = v;
         } catch (Exception ignored) { }
         h.postDelayed(this, 250);
@@ -41,7 +41,7 @@ class VolumeWatcher implements Runnable {
     private int dp(float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
     private static GradientDrawable round(int color, float r) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(r); return g; }
 
-    private void show(int v) {
+    void show(int v, int max) {
         if (!Settings.canDrawOverlays(c)) return;
         if (box == null) {
             box = new LinearLayout(c); box.setGravity(Gravity.CENTER_VERTICAL);
@@ -59,7 +59,7 @@ class VolumeWatcher implements Runnable {
             p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; p.y = dp(16);
             try { ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).addView(box, p); } catch (Exception e) { box = null; return; }
         }
-        bar.setMax(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)); bar.setProgress(v); num.setText(String.valueOf(v));
+        bar.setMax(max); bar.setProgress(v); num.setText(String.valueOf(v));
         h.removeCallbacks(hide); h.postDelayed(hide, 2000);
     }
     private void remove() {
