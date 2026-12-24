@@ -463,11 +463,11 @@ r(" else if(k=='preto')",""" else if(k=='aneis')h=rc(0,0,1920,720,`url(#${d?'kd'
 r("degrade:.6}","degrade:.6,aneis:.8,ambiente:.62,horizonte:.6,veloz:.6}")
 # ---- 2.9: fundos AMG
 r("['veloz','Velocidade']]","['veloz','Velocidade'],['amg','AMG'],['pan','Panamericana']]")
-# duas páginas de 23, com um quadrado para passar de uma à outra
-r("fu?76:","fu?98:"); r("fu?44+i%6*308.8","fu?44+(i-pagF*23)%6*308.8"); r("fu?124+(i/6|0)*117","fu?124+((i-pagF*23)/6|0)*146")
+# páginas de 24, com um botão em cima para passar de uma à outra
+r("fu?76:","fu?98:"); r("fu?44+i%6*308.8","fu?44+(i-pagF*24)%6*308.8"); r("fu?124+(i/6|0)*117","fu?124+((i-pagF*24)/6|0)*146")
 r("function sheet(){","let pagF=0;\nfunction sheet(){")
-r(" L.forEach((x,i)=>{const three=panel=='s'"," if(panel=='b')h+=btn('pg',pagF?'Voltar aos primeiros fundos':'Mais fundos',`<rect class=\"f\" x=\"1588\" y=\"562\" width=\"288\" height=\"98\" rx=\"26\" fill=\"url(#g)\" stroke=\"var(--a)\" stroke-width=\"3\"/>${tx(pagF?'‹ Primeiros':'Mais fundos ›',1732,622,32,mid,600)}`);\n L.forEach((x,i)=>{if(panel=='b'&&(i/23|0)!=pagF)return;const three=panel=='s'")
-r("if(k.startsWith('p:')){panel=k.slice(2);","if(k=='pg')pagF=1-pagF;\n else if(k.startsWith('p:')){panel=k.slice(2);if(panel=='b')pagF=st.b/23|0;")
+r(" L.forEach((x,i)=>{const three=panel=='s'"," if(panel=='b')h+=btn('pg',pagF?'Voltar aos primeiros fundos':'Mais fundos',`<rect class=\"f\" x=\"1508\" y=\"30\" width=\"144\" height=\"76\" rx=\"38\" fill=\"url(#g)\" stroke=\"var(--a)\" stroke-width=\"3\"/>${tx(pagF?'‹ Voltar':'Mais ›',1580,79,30,mid,600)}`);\n L.forEach((x,i)=>{if(panel=='b'&&(i/24|0)!=pagF)return;const three=panel=='s'")
+r("if(k.startsWith('p:')){panel=k.slice(2);","if(k=='pg')pagF=(pagF+1)%Math.ceil(B.length/24);\n else if(k.startsWith('p:')){panel=k.slice(2);if(panel=='b')pagF=st.b/24|0;")
 r("['retro','foto','mar','neve']","['retro','foto','mar','neve','amg','pan','torneado','garagem','costa','nevoeiro','trovoada','carbver']")
 r(" else if(k=='preto')",""" else if(k=='amg'){const L='M0 100L52 0H88V100H58V78H40L28 100ZM58 56V28L44 56ZM100 100V0H138L153 50L176 0H214V100H184V48L161 100H143L130 48V100ZM318 0V24H256V76H284V64H268V44H314V100H250Q226 100 226 76V24Q226 0 250 0Z',am=(x,y,z,f,o='')=>`<path transform="translate(${x} ${y}) skewX(-12) scale(${z})" d="${L}" fill="${f}" fill-rule="evenodd" ${o}/>`;
   h=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`)+rc(0,0,1920,720,'url(#v)')+rc(0,0,1920,720,'url(#gl)','opacity=".55"')
@@ -478,7 +478,7 @@ r(" else if(k=='preto')",""" else if(k=='amg'){const L='M0 100L52 0H88V100H58V78
   h+=rc(0,0,1920,44,d?'#8d96a3':'#0c0e13')+rc(0,676,1920,44,d?'#8d96a3':'#0c0e13')+rc(0,41,1920,5,'var(--a)')+rc(0,674,1920,5,'var(--a)')+rc(0,0,1920,720,'url(#v)')}
  else if(k=='preto')""")
 r("veloz:.6}","veloz:.6,amg:.44,pan:.7}")
-r("['pan','Panamericana']]","['pan','Panamericana'],['forjado','Carbono forjado'],['carbver','Carbono de cor'],['alcantara','Alcântara'],['torneado','Alumínio torneado'],['favo','Favo de mel'],['marmore','Mármore'],['xadrez','Xadrez'],['velocimetro','Velocímetro'],['garagem','Garagem'],['lisboa','Lisboa à noite'],['costa','Costa'],['nevoeiro','Nevoeiro'],['trovoada','Trovoada']]")
+r("['pan','Panamericana']]","['pan','Panamericana'],['forjado','Carbono forjado'],['carbver','Carbono de cor'],['alcantara','Alcântara'],['torneado','Alumínio torneado'],['favo','Favo de mel'],['marmore','Mármore'],['xadrez','Xadrez'],['velocimetro','Velocímetro'],['garagem','Garagem'],['lisboa','Lisboa à noite'],['costa','Costa'],['nevoeiro','Nevoeiro'],['trovoada','Trovoada'],['mgig','Marca em metal'],['mluz','Marca em luz'],['mcanto','Marca no carbono']]")
 r(" else if(k=='preto')",""" else if(k=='forjado'){h=rc(0,0,1920,720,d?'#cdd1d8':'#101217');const t=d?['#dfe2e7','#b9bec7','#f0f2f5','#a9afba']:['#1d2027','#2b2f38','#0a0b0e','#3b404b'];for(let i=0;i<420;i++){const x=r()*1960-20,y=r()*760-20,g=r()*6.3,a=32+r()*74,b=12+r()*32,c=Math.cos(g),q=Math.sin(g);h+=`<path d="M${x+a*c|0} ${y+a*q|0}L${x-b*q|0} ${y+b*c|0}L${x-a*c*.8|0} ${y-a*q*.8|0}L${x+b*q|0} ${y-b*c|0}Z" fill="${r()>.975?'var(--a)':t[r()*4|0]}" opacity="${(.35+r()*.5).toFixed(2)}"/>`}h+=rc(0,0,1920,720,'url(#v)')}
  else if(k=='carbver')h=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`)+rc(0,0,1920,720,'url(#r)',`opacity="${d?.42:.5}"`)+rc(0,0,1920,720,'url(#v)');
  else if(k=='alcantara'){h=rc(0,0,1920,720,d?'#c4c7cd':'#1a1b1f');const w=['',''];for(let i=0;i<900;i++)w[r()>.5?1:0]+=`M${r()*1920|0} ${r()*720|0}l${r()*14-7|0} ${3+r()*9|0}`;h+=w.map((c,i)=>`<path d="${c}" stroke="${i?'#fff':'#000'}" stroke-width="2" opacity="${i?.09:.16}"/>`).join('');
@@ -509,21 +509,33 @@ r("+lg('e1',","""+`<linearGradient id="to" x2="1" y2="1"><stop stop-color="${st.
 r("amg:.44,pan:.7}","amg:.44,pan:.7,velocimetro:.44,garagem:.55,lisboa:.46,trovoada:.55}")
 r("const FOCO={mar:430,tropical:1230}","const FOCO={mar:430,tropical:1230,costa:700}")
 # o ponteiro do fundo Velocímetro segue o GPS
-r("#bgs,#s{",".agulha{transition:transform .5s linear}.arco{transition:stroke-dasharray .5s linear}\n#bgs,#s{")
-r("function onGps(v,h){","""const kmh=()=>Math.min(240,spd===null?0:spd),veloc=()=>spd===null?'Sem GPS':Math.round(spd)+' km/h',agulha=()=>{document.querySelectorAll('.agulha').forEach(e=>{e.style.transform=`translate(960px,690px) rotate(${kmh()/30*21.5-176}deg)`});document.querySelectorAll('.arco').forEach(e=>{e.style.strokeDasharray=kmh()+' 500';e.style.opacity=kmh()<1?0:1});document.querySelectorAll('.kmh').forEach(e=>e.textContent=veloc())};
-// no estilo Relógio e Norteo o velocímetro é só um arco à volta da hora, que enche com a velocidade
-function mostrador(hora,data,sh){const a='d="M136 326A240 240 0 0 1 616 326" fill="none" stroke-linecap="round" pathLength="240"';
- return`<path ${a} stroke="var(--l)" stroke-width="12"/><path class="arco" ${a} stroke="var(--a)" stroke-width="12" style="stroke-dasharray:${kmh()} 500${kmh()<1?';opacity:0':''}"/><text class="t kmh" x="376" y="156" font-size="32" font-weight="600" text-anchor="middle">${veloc()}</text>`+tx(hora,376,262,122,mid+' '+sh,500)+tx(data,376,312,28,mid+' '+sh)}
+r("#bgs,#s{",".agulha{transition:transform .5s linear}\n#bgs,#s{")
+r("function onGps(v,h){","""const kmh=()=>Math.min(240,spd===null?0:spd),agulha=()=>{document.querySelectorAll('.agulha').forEach(e=>{e.style.transform=`translate(960px,690px) rotate(${kmh()/30*21.5-176}deg)`})};
 function onGps(v,h){""")
 r("head=h;margem();if(ch)mini()}","head=h;margem();agulha();if(ch)mini()}")
 r("Date.now()-gpsAt>8000){spd=null;margem()}","Date.now()-gpsAt>8000){spd=null;margem();agulha()}")
 r("$('bgs').innerHTML=fundoDe(B[st.b][0],st.day,S[st.s][0])}","$('bgs').innerHTML=fundoDe(B[st.b][0],st.day,S[st.s][0]);agulha()}")
-# no estilo do Norteo este fundo é liso, porque o mostrador fica no ecrã
+# no estilo do Norteo este fundo é liso: o mapa já mostra a velocidade
 r("if(sk!='norteo')return b;const q=","""if(sk!='norteo')return b;if(k=='velocimetro')return rc(0,0,1920,720,`url(#${d?'fad':'fan'})`)+rc(0,0,1920,720,'url(#gl)','opacity=".5"');const q=""")
-r("+tx(hora,376,250,200,mid+' '+sh,500)+tx(now","+(bk=='velocimetro'?mostrador(hora,now.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'long'}),sh):tx(hora,376,250,200,mid+' '+sh,500)+tx(now")
-r("64,314,31,sh)+pq(466,314)+P(40","64,314,31,sh)+pq(466,314))+P(40")
+# com este estilo o fundo chama-se pelo que lá se vê
+r("${tx(n+(on?', em uso':'')","${tx((panel=='b'&&x[0]=='velocimetro'&&S[st.s][0]=='norteo'?'Brilho':n)+(on?', em uso':'')")
 # janela do Norteo com cantos redondos como os do iPhone
 r("R(736,24,1160,672,30,","R(736,24,1160,672,56,")
+# ---- 3.0: fundos com o símbolo da marca escolhida; no estilo do Norteo o símbolo centra-se na parte livre
+r("const fundoDe=(k,d,sk)=>{","""function marcaFundo(k,d,n){const i=st.l,me=LG[i]&&LG[i][0]=='Mercedes-Benz',meu=i==23,Q=v=>[[91,-90],[v,-30],[91,30],[v,90],[91,150],[v,210]].map(([q,g])=>pt100(q,g)).join('L'),
+  px=(x,y,z,f,o)=>meu?(logo?`<image href="${logo}" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" opacity="${o}"/>`:''):`<path transform="translate(${x-z/2} ${y-z/2}) scale(${z/24})" d="${LG[i][1]}" ${f(24/z)}/>`;
+ let h=rc(0,0,1920,720,`url(#${d?'fad':'fan'})`);
+ if(k=='mgig'){const x=n?374:960,z=n?LZ[i]*2.3:LZ[i]*4;return h+(me?`<g opacity="${d?.5:.42}" transform="translate(${x} 360) scale(${n?6.2:7.5}) translate(${-X} ${-Y})">${estrela(200)}</g>`:px(x,360,z,()=>`fill="${d?'#5b6473':'url(#me)'}" opacity=".26"`,.3))}
+ if(k=='mluz'){const x=n?374:960,z=n?LZ[i]*1.95:LZ[i]*2.9;h+=rc(0,0,1920,720,'url(#gl)','opacity=".45"');if(meu)return h+px(x,360,z,()=>'',.4);
+  return h+[[30,.05],[16,.09],[7,.2],[2.5,.75]].map(([w,o])=>{const c=q=>`fill="none" stroke="var(--a)" stroke-width="${w*q}" opacity="${o}" stroke-linejoin="round"`;return me?`<g transform="translate(${x} 360) scale(${z/200})" ${c(200/z)}><circle r="95"/><path d="M${Q(13)}Z"/></g>`:px(x,360,z,c,1)}).join('')}
+ h+=rc(0,0,1920,720,`url(#${d?'kd':'kn'})`);const x=n?624:1480,y=n?600:560,z=n?1000:1400,c=d?'#9aa2ae':'#3a3f4a',b=d?'#f4f6fa':'#8b93a3';
+ if(me)return h+`<g transform="translate(${x} ${y}) scale(${z/200})"><g opacity="${d?.25:.55}" transform="translate(1.2 1.6)"><circle r="95" fill="none" stroke="#000" stroke-width="11"/><path d="M${Q(17)}Z" fill="#000"/></g><circle r="95" fill="none" stroke="${c}" stroke-width="10"/><path d="M${Q(17)}Z" fill="${c}" stroke="${b}" stroke-width=".7"/><circle r="100" fill="none" stroke="${b}" stroke-width=".7"/><circle r="90" fill="none" stroke="var(--a)" stroke-width=".9"/></g>`;
+ return h+(meu?'':px(x+9,y+12,z,()=>`fill="#000" opacity="${d?.25:.55}"`))+px(x,y,z,q=>`fill="${c}" stroke="${b}" stroke-width="${3*q}"`,.6)}
+const fundoDe=(k,d,sk)=>{if(sk=='norteo'&&/^m(gig|luz|canto)$/.test(k))return marcaFundo(k,d,true);""")
+# fora da memória dos fundos: estes mudam com a marca
+r("const back=(k,d)=>","const back=(k,d)=>/^m(gig|luz|canto)$/.test(k)?marcaFundo(k,d):")
+r("+C[st.c][0]+foto.length;","+C[st.c][0]+foto.length+(/^m(gig|luz|canto)$/.test(B[st.b][0])?'m'+st.l+(st.l==23?logo.length:''):'');")
+r("'trovoada','carbver']","'trovoada','carbver','mgig','mluz','mcanto']")
 # ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
 r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")
