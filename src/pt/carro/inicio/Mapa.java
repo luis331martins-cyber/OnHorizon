@@ -52,6 +52,10 @@ final class Mapa {
     if (pagina == null) criar(); else if (mudou) pagina.evaluateJavascript(medida(false), null);
     if (pagina == null) return;
     FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(l, a); p.leftMargin = x; p.topMargin = y;
+    // cantos redondos, na mesma proporção da moldura (56 em 672)
+    float raio = a * 56f / 672;
+    pagina.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), raio); } });
+    pagina.setClipToOutline(true);
     pagina.setLayoutParams(p); pagina.setVisibility(View.VISIBLE);
   }
   void esconder() { if (pagina != null) pagina.setVisibility(View.INVISIBLE); }
