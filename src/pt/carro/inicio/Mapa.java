@@ -21,7 +21,15 @@ final class Mapa {
   static final String PONTE = "(function(){if(!window.speechSynthesis){"
       + "window.SpeechSynthesisUtterance=function(t){this.text=t};"
       + "window.speechSynthesis={getVoices:function(){return JSON.parse(AndroidVoz.vozes())},cancel:function(){AndroidVoz.calar()},speak:function(u){AndroidVoz.falar(String(u.text),u.voice?u.voice.name:'',u.rate||1)}}}"
-      + "if(document.head&&!document.getElementById('apk')){var s=document.createElement('style');s.id='apk';s.textContent='#instalar{display:none!important}';document.head.appendChild(s)}})()";
+      + "if(document.head&&!document.getElementById('apk')){var s=document.createElement('style');s.id='apk';s.textContent='#instalar{display:none!important}:root{--col:330px!important}';document.head.appendChild(s)}})()";
+
+  /** A janela mede sempre 418 de altura para a página, seja qual for a densidade do rádio: é a medida em que o Norteo
+      usa o arranjo dos rádios largos, com a pesquisa em baixo e a velocidade ao lado. */
+  private String medida(boolean pontes) {
+    return "(function(){var q='width=" + largura + ",viewport-fit=cover,user-scalable=no',f=function(){var m=document.querySelector('meta[name=viewport]');if(m&&m.content!=q)m.content=q;return m};"
+        + "if(!f()&&window.MutationObserver){var o=new MutationObserver(function(){if(f())o.disconnect()});o.observe(document,{childList:true,subtree:true})}})();" + (pontes ? PONTE : "");
+  }
+  private int largura = 721;
 
   private final Activity c;
   private final FrameLayout caixa;
@@ -38,7 +46,8 @@ final class Mapa {
 
   /** Põe o mapa neste retângulo (em pontos do ecrã). Escondido continua ligado, para a viagem não parar. */
   void mostrar(int x, int y, int l, int a) {
-    if (pagina == null) criar();
+    int nova = a > 0 ? Math.max(660, Math.round(418f * l / a)) : largura; boolean mudou = nova != largura; largura = nova;
+    if (pagina == null) criar(); else if (mudou) pagina.evaluateJavascript(medida(false), null);
     if (pagina == null) return;
     FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(l, a); p.leftMargin = x; p.topMargin = y;
     pagina.setLayoutParams(p); pagina.setVisibility(View.VISIBLE);
@@ -58,7 +67,7 @@ final class Mapa {
     pagina.setBackgroundColor(0xFF1B1C20);
     WebSettings s = pagina.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setGeolocationEnabled(true);
-    s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+    s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);
     pagina.addJavascriptInterface(new Voz(), "AndroidVoz");
     pagina.setWebChromeClient(new WebChromeClient() {
       @Override public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback k) {
@@ -66,8 +75,8 @@ final class Mapa {
       }
     });
     pagina.setWebViewClient(new WebViewClient() {
-      @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap i) { v.evaluateJavascript(PONTE, null); }
-      @Override public void onPageFinished(WebView v, String u) { v.evaluateJavascript(PONTE, null); }
+      @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap i) { v.evaluateJavascript(medida(true), null); }
+      @Override public void onPageFinished(WebView v, String u) { v.evaluateJavascript(medida(true), null); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return abrirFora(r.getUrl().toString()); }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (r.isForMainFrame()) aviso("Sem ligação à internet", "Liga o rádio à internet e tenta outra vez.");

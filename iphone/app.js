@@ -23,7 +23,7 @@ function corpo(){
   $('abas').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${k==aba}">${n}</button>`).join('');
   const c=$('corpo');
   if(L[aba]){
-    c.innerHTML=(aba=='b'?`<div class="dn" role="group" aria-label="Dia ou noite"><button data-d="0" aria-pressed="${!st.day}">Noite</button><button data-d="1" aria-pressed="${st.day}">Dia</button></div>`:'')+`<div id="grelha" class="${aba=='l'||aba=='m'?'tres':''}">`+L[aba].map((x,i)=>{
+    c.innerHTML=(aba=='b'?`<div class="dn" role="group" aria-label="Dia ou noite"><button data-d="0" aria-pressed="${!st.a&&!st.day}">Noite</button><button data-d="1" aria-pressed="${!st.a&&st.day}">Dia</button><button data-d="2" aria-pressed="${st.a}">Automático</button></div>`:'')+`<div id="grelha" class="${aba=='l'||aba=='m'?'tres':''}">`+L[aba].map((x,i)=>{
       const n=aba=='c'?x[2]:aba=='l'||aba=='f'?x[0]:x[1];
       const d=aba=='b'?svg('0 0 1920 1080',x[0]=='foto'&&!foto?ic('photo',960,540,360,'t'):`<svg width="1920" height="1080" viewBox="0 0 1920 720" preserveAspectRatio="xMidYMid slice">${back(x[0],st.day)}</svg>`)
         :aba=='m'?svg('735 135 450 450',mini1(x[0])):aba=='l'?svg('800 220 320 280',badge(i,190))
@@ -31,9 +31,9 @@ function corpo(){
         :aba=='f'?`<svg viewBox="0 0 160 80" style="font-family:${x[1]}" fill="#fff" text-anchor="middle" aria-hidden="true"><text x="80" y="42" font-size="${36*x[2]}" font-weight="600">12:48</text><text x="80" y="64" font-size="${14*x[2]}" font-weight="500">Navegação</text></svg>`
         :`<svg viewBox="0 0 160 70" aria-hidden="true"><defs><linearGradient id="k_${i}"><stop stop-color="${x[0]}"/><stop offset="1" stop-color="${x[1]}"/></linearGradient></defs><rect width="160" height="70" fill="url(#k_${i})"/></svg>`;
       return`<button class="o" data-o="${i}" aria-pressed="${st[aba]==i}"><i>${d}</i>${n}</button>`}).join('')+'</div>'
-      +(aba=='b'&&foto?'<button class="b s" id="outra" style="margin-top:18px">Escolher outra foto</button>':aba=='c'?`<h2 style="margin:26px 0 10px">Botões das apps</h2><div class="dn" role="group" aria-label="Botões das apps">${IC.map((x,i)=>`<button data-i="${i}" aria-pressed="${st.i==i}">${x[0]}</button>`).join('')}</div>`:aba=='l'&&logo?'<button class="b s" id="outra" style="margin-top:18px">Escolher outro logo</button>':'');
+      +(aba=='b'&&foto?'<button class="b s" id="outra" style="margin-top:18px">Escolher outra foto</button>':aba=='c'?(st.c==9?`<h2 style="margin:26px 0 10px">O teu tom</h2><div class="tons" role="group" aria-label="O teu tom">${TONS.map((t,i)=>`<button data-h="${i}" aria-label="Tom ${i+1}" aria-pressed="${st.h==i}" style="background:${t[0]}"></button>`).join('')}</div>`:'')+`<h2 style="margin:26px 0 10px">Botões das apps</h2><div class="dn" role="group" aria-label="Botões das apps">${IC.map((x,i)=>`<button data-i="${i}" aria-pressed="${st.i==i}">${x[0]}</button>`).join('')}</div>`:aba=='l'&&logo?'<button class="b s" id="outra" style="margin-top:18px">Escolher outro logo</button>':'');
   }else if(aba=='a'){
-    c.innerHTML=semApps()?'<h2>Falta ligar o carro</h2><p>No rádio, abre o OnDash, vai a Personalizar, Definições, Conta e iPhone, e entra com esta conta. Depois aparecem aqui as apps que lá tens.</p><button class="b" id="ver">Procurar outra vez</button>'
+    c.innerHTML=semApps()?'<h2>Falta ligar o carro</h2><p>No rádio, abre o OnDash, toca na roda dentada e em Conta e iPhone, e entra com esta conta. Depois aparecem aqui as apps que lá tens.</p><button class="b" id="ver">Procurar outra vez</button>'
       :[...N.slice(0,5),'Favoritos'].map((n,i)=>{const g=i==5?6:i;return`<div class="sec"><h2>${n}</h2>${slots[g].map((k,j)=>{const a=lab(k);return`<button class="linha" data-x="${g}${j}">${a?`<img src="${ICO(k)}" alt="">`:'<span class="v">+</span>'}<span>${esc(a||'Escolher app')}</span></button>`}).join('')}</div>`}).join('');
   }
 }
@@ -49,8 +49,9 @@ const corpoSo=()=>{const g=slots;slots=seguros();corpo();slots=g};
 let alvo2='foto';const pedirFoto=a=>{alvo2=a;$('ph').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t){aba=d.t;draw();$('abas').querySelector(`[data-t="${aba}"]`).scrollIntoView({block:'nearest',inline:'center'});$('abas').querySelector(`[data-t="${aba}"]`).focus({preventScroll:true});scrollTo(0,0)}
-  else if(d.d){st.day=d.d=='1';save();draw()}
+  else if(d.d){if(d.d=='2')setAuto();else setDia(d.d=='1');save();draw()}
   else if(d.o){const i=+d.o;if(aba=='b'&&i==7&&!foto)return pedirFoto('foto');if(aba=='l'&&i==23&&!logo)return pedirFoto('logo');st[aba]=i;if(aba=='l')st.m=8;save();draw();const n=document.querySelector(`[data-o="${i}"]`);n&&n.focus({preventScroll:true})}
+  else if(d.h){tomar(+d.h);save();draw()}
   else if(d.i){st.i=+d.i;save();draw()}
   else if(d.x)escolher(+d.x[0],+d.x[1]);
   else if(d.e!==undefined){slots[pick[0]][pick[1]]=d.e?apps[+d.e-1][1]:'';put('slots',slots);$('esc').close();Sinc.avisar();draw()}
@@ -59,7 +60,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id=='sair'){Sinc.sair();carro={};apps=[];slots=null;mudadoEm=0;Sinc.guardar('carro',null);Sinc.guardar('mudadoEm',null);Sinc.guardar('slots',null);aba='b';$('definicoes').close();porta()}
   else if(b.id=='definir'){pintarDef();$('versao').textContent='Versão '+nr(VERSAO);$('definicoes').showModal();$('definicoes').scrollTop=0}
   else if(b.id=='voltar')$('definicoes').close();
-  else if(b.dataset.n){st.day=b.dataset.n=='1';save();draw();pintarDef()}
+  else if(b.dataset.n){if(b.dataset.n=='2')setAuto();else setDia(b.dataset.n=='1');save();draw();pintarDef()}
   else if(b.id=='fechar')$('esc').close()});
 function escolher(g,i){pick=[g,i];$('esc').firstElementChild.innerHTML=`<header><h2>${g==6?'Favoritos':N[g]}</h2><button class="r" id="fechar">Fechar</button></header><button class="linha" data-e=""><span class="v"></span><span>Deixar vazio</span></button>`+apps.map((a,j)=>`<button class="linha" data-e="${j+1}"><img src="${ICO(a[1])}" alt="" loading="lazy"><span>${esc(a[0])}</span></button>`).join('');$('esc').showModal();$('esc').scrollTop=0}
 $('esc').addEventListener('click',e=>{if(e.target==$('esc'))$('esc').close()});
@@ -78,8 +79,8 @@ const VERSAO='ondash-v'+document.body.dataset.v,nr=v=>v.replace('ondash-v','');
 function pintarDef(){
   $('dconta').textContent=Sinc.quem()||'';const h=Sinc.ler('quando',0);
   $('dsinc').textContent=Sinc.estado()?Sinc.explicar(Sinc.estado()):h?'Atualizado às '+new Date(h).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'';
-  $('dcarro').textContent=semApps()?'Ainda não ligado. No rádio, abre Personalizar, Definições, Conta e iPhone.':(carro.versao?'OnDash '+carro.versao+', ':'')+apps.length+' apps';
-  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.n=='1')==st.day));
+  $('dcarro').textContent=semApps()?'Ainda não ligado. No rádio, toca na roda dentada e em Conta e iPhone.':(carro.versao?'OnDash '+carro.versao+', ':'')+apps.length+' apps';
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n=='2'?st.a:!st.a&&(b.dataset.n=='1')==st.day));
 }
 async function publicada(){const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const v=/VERSAO="(ondash-v[\d.]+)"/.exec(await r.text());if(!v)throw Error('versao');return v[1]}
 /* Instala os ficheiros novos todos e só depois recarrega, para não misturar versões. */

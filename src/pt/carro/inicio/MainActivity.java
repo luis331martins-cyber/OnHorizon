@@ -221,6 +221,17 @@ public class MainActivity extends Activity implements LocationListener {
     private volatile double km, secs, moving, max;
     private volatile long moved;
     private long lastFix, lastSave;
+    // ---- aviso de velocidade, com 3 km/h de folga
+    private volatile int limite; private boolean acima; private static boolean arrancou;
+    private void velocidade(Location l) {
+        double v = l.hasSpeed() ? l.getSpeed() * 3.6 : 0;
+        boolean a = limite > 0 && v > (acima ? limite : limite + 3);
+        if (a && !acima) try {
+            android.media.ToneGenerator t = new android.media.ToneGenerator(AudioManager.STREAM_MUSIC, 90);
+            t.startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 400); h.postDelayed(t::release, 800);
+        } catch (RuntimeException e) { note("aviso: " + e.getMessage()); }
+        acima = a;
+    }
     private void trip(Location l) {
         double v = l.hasSpeed() ? l.getSpeed() * 3.6 : 0; if (v < 1.5) v = 0;
         double dt = lastFix == 0 ? 0 : (l.getElapsedRealtimeNanos() - lastFix) / 1e9;
@@ -229,7 +240,7 @@ public class MainActivity extends Activity implements LocationListener {
         long now = System.currentTimeMillis();
         if (v > 5) { moved = now; if (now - lastSave > 15000) { lastSave = now; getPreferences(MODE_PRIVATE).edit().putLong("moved", now).apply(); } }
     }
-    @Override public void onLocationChanged(Location l) { trip(l); loc = l; locAt = SystemClock.elapsedRealtime(); js("window.onGps&&onGps(" + (l.hasSpeed() ? l.getSpeed() * 3.6 : 0) + "," + (l.hasBearing() ? l.getBearing() : -1) + ")"); }
+    @Override public void onLocationChanged(Location l) { trip(l); velocidade(l); loc = l; locAt = SystemClock.elapsedRealtime(); js("window.onGps&&onGps(" + (l.hasSpeed() ? l.getSpeed() * 3.6 : 0) + "," + (l.hasBearing() ? l.getBearing() : -1) + ")"); }
     @Override public void onStatusChanged(String p, int s, Bundle b) { }
     @Override public void onProviderEnabled(String p) { }
     @Override public void onProviderDisabled(String p) { }
@@ -322,6 +333,20 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public String versao() { return Versao.minha(MainActivity.this).versionName; }
         @JavascriptInterface public void procurar() { h.post(() -> MainActivity.this.procurar()); }
         @JavascriptInterface public void atualizar() { h.post(() -> atualizarApp()); }
+        /** Limite do aviso de velocidade, em km/h; 0 desliga. */
+        @JavascriptInterface public void limite(int v) { limite = v; }
+        /** Verdade só na primeira vez que se pergunta depois de o rádio arrancar. */
+        @JavascriptInterface public boolean arranque() {
+            int n = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0);
+            android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
+            if (n == 0) { boolean r = !arrancou && SystemClock.elapsedRealtime() < 180000; arrancou = true; return r; }
+            if (p.getInt("arranque", 0) == n) return false;
+            p.edit().putInt("arranque", n).apply(); return true;
+        }
+        /** Ecrã apagado: baixa o brilho ao mínimo só enquanto o OnDash está à frente. */
+        @JavascriptInterface public void apagar(boolean sim) {
+            h.post(() -> { android.view.WindowManager.LayoutParams a = getWindow().getAttributes(); a.screenBrightness = sim ? 0.01f : -1f; getWindow().setAttributes(a); });
+        }
         @JavascriptInterface public void sys(String k) {
             Uri me = Uri.parse("package:" + getPackageName());
             switch (k) {
@@ -330,6 +355,13 @@ public class MainActivity extends Activity implements LocationListener {
                 case "overlay": open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me), "Este rádio não tem esse menu"); break;
                 case "gps": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), "Este rádio não tem esse menu"); break;
                 case "voice": open(new Intent(Intent.ACTION_VOICE_COMMAND), "Não há assistente de voz neste rádio"); break;
+                case "wifi": open(new Intent(Settings.ACTION_WIFI_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "bluetooth": open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "sound": open(new Intent(Settings.ACTION_SOUND_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "display": open(new Intent(Settings.ACTION_DISPLAY_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "date": open(new Intent(Settings.ACTION_DATE_SETTINGS), "Este rádio não tem esse menu"); break;
+                case "apps": open(new Intent(Settings.ACTION_APPLICATION_SETTINGS), "Este rádio não tem esse menu"); break;
+                default: if (k.startsWith("app:")) { ComponentName c = ComponentName.unflattenFromString(k.substring(4)); if (c != null) open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName())), "Este rádio não tem esse menu"); } break;
                 case "settings": open(new Intent(Settings.ACTION_SETTINGS), "Não consegui abrir as definições"); break;
             }
         }
