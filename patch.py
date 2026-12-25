@@ -564,6 +564,59 @@ r(" if(d.k&&keyAt(e)==d.k)act(d.k)});"," if(d.k&&keyAt(e)==d.k)act(d.k,e.timeSta
 r("const back=(k,d)=>","const back=(k,d)=>/^m(gig|luz|canto)$/.test(k)?marcaFundo(k,d):")
 r("+C[st.c][0]+foto.length;","+C[st.c][0]+foto.length+(/^m(gig|luz|canto)$/.test(B[st.b][0])?'m'+st.l+(st.l==23?logo.length:''):'');")
 r("'trovoada','carbver']","'trovoada','carbver','mgig','mluz','mcanto']")
+# ---- 3.4: volume a deslizar o dedo para cima ou para baixo, sem procurar um botão; vale em todos os estilos
+i=s.index("+voz(40,626,144,68)"); j=s.index("+pers(447,626,265,68)",i); s=s[:i]+"+voz(40,626,150,68)+dn(202,626,176,68)+pers(390,626,322,68)"+s[j+len("+pers(447,626,265,68)"):]
+r("let volMao=0;","""let volMao=0,vy=null;
+addEventListener('pointerdown',e=>{vy=!panel&&$('cx').hidden&&e.isPrimary&&!(e.target.closest&&e.target.closest('#nova,#dest'))?{y:e.clientY,x:e.clientX,on:false}:null});
+addEventListener('pointermove',e=>{if(!vy||!e.isPrimary)return;const p=innerHeight/720,q=vy.y-e.clientY;
+ if(!vy.on){if(Math.abs(q)<34*p||Math.abs(q)<1.5*Math.abs(e.clientX-vy.x))return;vy.on=true;dn=null;clearTimeout(ht);open=-1}
+ const n=Math.trunc(q/(26*p));if(n){vy.y-=n*26*p;volEcra(n)}});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{vy=null}));""")
+r("-1 baixa, 1 sobe.","negativo baixa, positivo sobe.")
+r("if(k=='vol'&&volOn){volOn=false;clearTimeout(vt);draw();return}if(k=='vol'||k=='v-'||k=='v+'){open=-1;volEcra(k=='v-'?-1:k=='v+'?1:0);return}","if(k=='v-'||k=='v+'){volEcra(k=='v-'?-1:1);return}")
+# ---- 3.4: luz a correr no símbolo. O brilho roda numa camada só dele, para o rádio não ter de redesenhar o ecrã
+r("['mcanto','Marca no carbono']","['mcanto','Marca no carbono'],['mgira','Luz a correr']")
+s=s.replace("m(gig|luz|canto)","m(gig|luz|canto|gira)")
+r("'mgig','mluz','mcanto'].includes","'mgig','mluz','mcanto','mgira'].includes")
+r(" if(k=='mluz'){const x=n?374:960,z=n?LZ[i]*1.95:LZ[i]*2.9;h+=rc(0,0,1920,720,'url(#gl)','opacity=\".45\"');if(meu)return h+px(x,360,z,()=>'',.4);\n  return h+'<g class=\"neon\">'",""" if(k=='mluz'||k=='mgira'){const G=k=='mgira',al=G&&!me,x=n?374:960,z=(n?LZ[i]*1.95:LZ[i]*2.9)*(al?.6:1),ra=raio(n);h+=rc(0,0,1920,720,'url(#gl)','opacity=".45"');
+  if(al)h+='<g class="neon fraco">'+[[28,.13],[10,.95],[4,1,'#fff']].map(([w,o,c])=>`<circle cx="${x}" cy="360" r="${ra}" fill="none" stroke="${c||'var(--a)'}" stroke-width="${w}" opacity="${o}"/>`).join('')+'</g>';if(meu)return h+px(x,360,z,()=>'',.4);
+  return h+`<g class="neon${G?' fraco':''}">`""")
+r("function marcaFundo(","""// raio do anel: o do símbolo da Mercedes; as outras marcas ganham um anel igual à volta
+const raio=n=>95*360*(n?1.95:2.9)/200;
+function marcaFundo(""")
+r('<svg id="s" viewBox="0 0 1920 720"></svg>','<div id="gira" hidden></div><svg id="s" viewBox="0 0 1920 720"></svg>')
+r(".agulha{","""#gira{position:fixed;pointer-events:none;will-change:transform;animation:gira 6s linear infinite;transition:opacity 1s}#gira[hidden]{display:none}#gira svg{display:block;width:100%;height:100%}@keyframes gira{to{transform:rotate(360deg)}}
+.fraco{opacity:.55;transition:opacity 1s}.anda .fraco,#s .fraco{opacity:1}.anda #gira{opacity:0;animation-play-state:paused}.acender #gira{opacity:0;transition:none}
+.agulha{""")
+r("function acender(){","""// a luz só corre com o carro parado; a andar o símbolo fica aceso e quieto
+let anda=false;function correLuz(){if(spd!==null)anda=anda?spd>=3:spd>5;document.body.classList.toggle('anda',anda)}
+function porGira(){const e=$('gira'),k=B[st.b][0]=='mgira'&&!panel;e.hidden=!k;if(!k)return;const n=S[st.s][0]=='norteo',w=innerWidth,h=innerHeight,z=Math.max(w/1920,h/720),L=(raio(n)+50)*2*z,q=n+C[st.c][0]+w+'x'+h;if(q==e.q)return;e.q=q;
+ e.style.width=e.style.height=L+'px';e.style.left=w/2+((n?374:960)-960)*z-L/2+'px';e.style.top=h/2-L/2+'px';const R=raio(n),c=2*Math.PI*R,D=R+50;
+ e.innerHTML=`<svg viewBox="${-D} ${-D} ${2*D} ${2*D}">`+[[.2,60,.06],[.17,34,.14],[.14,16,.6],[.1,7,1,'#fff']].map(([l,g,o,b])=>`<circle r="${R}" fill="none" stroke="${b||'var(--a)'}" stroke-width="${g}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${c*l} ${c*(1-l)}" transform="rotate(${-90-l*180})"/>`).join('')+'</svg>'}
+addEventListener('resize',porGira);
+function acender(){""")
+r("e&&e.focus()}porMapa()}","e&&e.focus()}porMapa();porGira()}")
+r("margem();agulha();if(ch)mini()}","margem();agulha();correLuz();if(ch)mini()}")
+# 7 por fila, para os fundos caberem em duas páginas
+r("(i/24|0)!=pagF","(i/28|0)!=pagF"); r("st.b/24|0","st.b/28|0"); r("Math.ceil(B.length/24)","Math.ceil(B.length/28)")
+r("fu?288:","fu?248:"); r("fu?44+(i-pagF*24)%6*308.8","fu?44+(i-pagF*28)%7*264"); r("fu?124+((i-pagF*24)/6|0)*146","fu?124+((i-pagF*28)/7|0)*146")
+r("lo?24:28,mid,on?700:500)}`)});","lo?24:fu?25:28,mid,on?700:500)}`)});")
+# ---- onde ficou o carro: vai para a conta quando para, e o iPhone mostra-o
+r("lim=get('lim',0),arr=get('arr',''),","lim=get('lim',0),lug=get('lug',true),arr=get('arr',''),")
+r("const valores=()=>{const r={limite:lim,","const valores=()=>{const r={limite:lim,lugar:lug,")
+r("else if(k=='arranque'&&typeof v=='string')","else if(k=='lugar'&&typeof v=='boolean'){lug=v;put('lug',v);if(window.lugarMudou)lugarMudou()}else if(k=='arranque'&&typeof v=='string')")
+r("Sinc.ligar({carro:true,","""// sítio onde o carro parou: guarda-se até haver internet, e só o último
+let lugP=get('lugP',null),lugA=false;
+window.onParou=(la,lo,pr,em)=>{if(!lug||!Sinc.quem())return;lugP={la:+la.toFixed(6),lo:+lo.toFixed(6),pr:Math.round(pr),em};put('lugP',lugP);mandaLugar()};
+window.lugarMudou=()=>{lugP=lug?null:{apagar:1};put('lugP',lugP);mandaLugar()};
+async function mandaLugar(){if(!lugP||lugA||!Sinc.quem())return;lugA=true;const p=lugP;try{await Sinc.gravar('ondash-lugar',{lugar:p.apagar?null:p});if(lugP===p){lugP=null;put('lugP',null)}}catch(e){}lugA=false;if(lugP&&lugP!==p)mandaLugar()}
+addEventListener('online',()=>mandaLugar());setInterval(mandaLugar,3e4);
+Sinc.ligar({carro:true,""")
+r("A lista de apps deste rádio também vai para a tua conta, para escolheres os atalhos no iPhone.</p>","Também vão para a tua conta a lista de apps deste rádio e o último sítio onde paraste, que podes desligar nas Definições.</p>")
+r("'A lista de apps deste rádio também vai para a tua conta, para escolheres os atalhos no iPhone.'","'Também vão para a tua conta a lista de apps deste rádio e o último sítio onde paraste, que podes desligar nas Definições.'")
+r("""<button type="button" class="ok" id="conta-c1">""","""<button type="button" id="conta-lug" style="width:100%;margin-bottom:12px">Guardar onde deixo o carro: ${lug?'sim':'não'}</button><button type="button" class="ok" id="conta-c1">""")
+r("if(q){$('conta-c1').onclick","if(q){$('conta-lug').onclick=()=>{lug=!lug;put('lug',lug);Sinc.avisar();lugarMudou();conta(m)};$('conta-c1').onclick")
+b_='podes desligar nas Definições'; s=s.replace(b_,'podes desligar aqui')
 # ---- 1.7: o símbolo do arranque sai quando o ecrã está desenhado
 r("refresh();draw();setInterval(refresh,1000);","refresh();draw();setInterval(refresh,1000);\n{const f=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Rumo.pronto)Rumo.pronto()}));document.fonts&&document.fonts.ready?document.fonts.ready.then(f):f()}")
 r("<script>\n","<script>\n"+open('sinc.js').read()+"\n")

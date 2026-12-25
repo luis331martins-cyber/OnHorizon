@@ -52,10 +52,19 @@ function destinos(){const c=$('corpo'),q=$('dq')?$('dq').value:'',e=dest,ha=e&&D
    +(ha?`<div class="grupo"><div class="op"><span>${esc(e.t)}<small>${(carro.recebido||0)>=e.em?'Já chegou ao carro':semApps()?'Guardado. Falta ligar o carro a esta conta':'Enviado. Chega quando o OnHorizon estiver aberto e com internet'}</small></span></div></div>`:'')
    +(recentes.length?'<h3>Recentes</h3>'+recentes.map((t,i)=>`<button class="linha" data-r="${i}"><span>${esc(t)}</span></button>`).join(''):'');$('dq').value=q}
 function enviarDestino(t){t=t.trim().slice(0,200);if(!t){$('dq').focus();return}dest={t,em:Date.now()};put('dest',dest);recentes=[t].concat(recentes.filter(x=>x!=t)).slice(0,6);Sinc.guardar('recentes',recentes);$('dq').value='';$('dq').blur();Sinc.avisar();draw()}
+// onde ficou o carro
+let lugar=Sinc.ler('lugar',null);const bomLugar=l=>l&&[l.la,l.lo,l.em].every(Number.isFinite)&&Math.abs(l.la)<=90&&Math.abs(l.lo)<=180;
+const ha=m=>{m=Math.max(0,Math.round(m/6e4));const h=m/60|0,d=h/24|0;return m<1?'agora mesmo':m<60?'há '+m+' min':d?'há '+d+(d>1?' dias':' dia'):'há '+h+' h'+(m%60?' '+m%60+' min':'')};
+function blocoLugar(){if(lug===null)return'';
+  if(!lug)return'<div class="sec"><h2>Onde deixei o carro</h2><p>Está desligado. Ligado, o rádio guarda na tua conta o último sítio onde paraste.</p><button class="b" id="lugsim">Ligar</button></div>';
+  if(!bomLugar(lugar))return'<div class="sec"><h2>Onde deixei o carro</h2><p>Aparece aqui depois de conduzires e parares com o OnHorizon ligado, com GPS e internet no rádio.</p><button class="b s" id="lugnao">Desligar</button></div>';
+  const q=lugar.la+','+lugar.lo,d=new Date(lugar.em),hoje=d.toDateString()==new Date().toDateString();
+  return`<div class="sec"><h2>Onde deixei o carro</h2><p>Última paragem ${ha(Date.now()-lugar.em)}, ${hoje?'hoje':d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})} às ${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}.${lugar.pr?` Pode falhar uns ${Math.max(5,+lugar.pr)} metros.`:''}</p><a class="b" href="https://maps.apple.com/?daddr=${q}&dirflg=w">Ir a pé até ao carro</a><a class="b s" href="https://maps.apple.com/?ll=${q}&q=O+meu+carro">Ver no mapa</a><button class="b s" id="lugnao">Desligar e apagar o sítio</button></div>`}
+function porLug(v){lug=v;put('lug',v);if(!v){lugar=null;Sinc.guardar('lugar',null);Sinc.gravar('ondash-lugar',{lugar:null}).catch(()=>{})}Sinc.avisar();draw()}
 function doCarro(){const c=$('corpo');
   if(semApps()||lim===null){c.innerHTML='<h2>Falta ligar o carro</h2><p>'+(semApps()?'No rádio, abre o OnHorizon, toca na roda dentada e em Conta e iPhone, e entra com esta conta.':'Atualiza o OnHorizon no rádio para a versão 1.6: roda dentada e Atualizar.')+' Depois mudas aqui as definições do carro.</p><button class="b" id="ver">Procurar outra vez</button>';return}
   const e=esc0||[];
-  c.innerHTML=`<div class="sec"><h2>Aviso de velocidade</h2><p>Apita e acende a margem do ecrã acima deste limite.</p><div class="velos" role="group" aria-label="Limite">${LIMS.map(l=>`<button data-l="${l}" aria-pressed="${lim==l}">${l||'Não'}</button>`).join('')}</div></div>
+  c.innerHTML=blocoLugar()+`<div class="sec"><h2>Aviso de velocidade</h2><p>Apita e acende a margem do ecrã acima deste limite.</p><div class="velos" role="group" aria-label="Limite">${LIMS.map(l=>`<button data-l="${l}" aria-pressed="${lim==l}">${l||'Não'}</button>`).join('')}</div></div>
   <div class="sec"><h2>Ao ligar o carro, abrir</h2><button class="linha" data-x="90">${lab(arr)?`<img src="${ICO(arr)}" alt="">`:'<span class="v">+</span>'}<span>${esc(lab(arr)||'Nenhuma app')}</span></button></div>
   <div class="sec"><h2>Apps à vista no carro</h2><p>Toca numa para a esconder ou mostrar. Não a desinstala.</p>${apps.map((a,i)=>`<button class="linha" data-v="${i}" aria-pressed="${!e.includes(a[1])}"${e.includes(a[1])?' style="opacity:.6"':''}><img src="${ICO(a[1])}" alt="" loading="lazy"><span>${esc(a[0])}</span><span style="margin-left:auto;color:var(--claro)">${e.includes(a[1])?'Escondida':'À vista'}</span></button>`).join('')}</div>`}
 function mostrarEstado(){const e=Sinc.estado(),r=carro.recebido||0;
@@ -64,7 +73,8 @@ const say=t=>{$('estado').textContent=t};
 function porta(){const q=Sinc.quem();$('login').hidden=!!q;$('dentro').hidden=!q;if(q)draw()}
 Sinc.ligar({carro:false,valores:vI,aplicar:aI,porImagem,imagem:k=>k=='foto'?foto:logo,
   depois:async d=>{mudadoEm=d.mudado||0;Sinc.guardar('mudadoEm',mudadoEm);
-    const c=await Sinc.buscar('ondash-carro');if(c&&JSON.stringify(c)!==JSON.stringify(carro)){carro=c;Sinc.guardar('carro',c);preparar();draw()}},
+    const c=await Sinc.buscar('ondash-carro');if(c&&JSON.stringify(c)!==JSON.stringify(carro)){carro=c;Sinc.guardar('carro',c);preparar();draw()}
+    if(lug){const p=await Sinc.buscar('ondash-lugar'),l=p&&bomLugar(p.lugar)?p.lugar:null;if(lug&&JSON.stringify(l)!==JSON.stringify(lugar)){lugar=l;Sinc.guardar('lugar',l);if(zona=='c')draw()}}},
   mudou:()=>{if(!Sinc.quem())return;mostrarEstado();if(zona=='a'?aba=='a'&&semApps():document.activeElement!=$('dq'))corpoSo();if($('definicoes').open)pintarDef()}});
 const corpoSo=()=>{const g=slots;slots=seguros();corpo();slots=g};
 let alvo2='foto';const pedirFoto=a=>{alvo2=a;$('ph').click()};
@@ -85,9 +95,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.x)escolher(+d.x[0],+d.x[1]);
   else if(d.e!==undefined&&pick[0]==9){arr=d.e?apps[+d.e-1][1]:'';put('arr',arr);$('esc').close();Sinc.avisar();draw()}
   else if(d.e!==undefined){slots[pick[0]][pick[1]]=d.e?apps[+d.e-1][1]:'';put('slots',slots);$('esc').close();Sinc.avisar();draw()}
+  else if(b.id=='lugsim')porLug(true);else if(b.id=='lugnao'){if(!bomLugar(lugar)||confirm('Apagar o sítio do carro e deixar de o guardar?'))porLug(false)}
   else if(b.id=='outra')pedirFoto(aba=='b'?'foto':'logo');
   else if(b.id=='ver'){say('A atualizar');Sinc.correr()}
-  else if(b.id=='sair'){Sinc.sair();carro={};apps=[];slots=null;mudadoEm=0;Sinc.guardar('carro',null);Sinc.guardar('mudadoEm',null);['slots','lim','arr','esc','dest','ecras','recentes'].forEach(k=>Sinc.guardar(k,null));lim=arr=esc0=dest=ecras=null;recentes=[];zona='a';aba='b';$('definicoes').close();porta()}
+  else if(b.id=='sair'){Sinc.sair();carro={};apps=[];slots=null;mudadoEm=0;Sinc.guardar('carro',null);Sinc.guardar('mudadoEm',null);['slots','lim','lug','lugar','arr','esc','dest','ecras','recentes'].forEach(k=>Sinc.guardar(k,null));lim=lug=arr=esc0=dest=ecras=lugar=null;recentes=[];zona='a';aba='b';$('definicoes').close();porta()}
   else if(b.id=='definir'){pintarDef();$('versao').textContent='Versão '+nr(VERSAO);$('definicoes').showModal();$('definicoes').scrollTop=0}
   else if(b.id=='voltar')$('definicoes').close();
   else if(b.dataset.n){if(b.dataset.n=='2')setAuto();else setDia(b.dataset.n=='1');save();draw();pintarDef()}

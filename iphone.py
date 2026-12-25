@@ -19,7 +19,7 @@ r("localStorage.getItem(k)","localStorage.getItem('ondash:'+k)"); r("localStorag
 des=des.replace('localStorage.launcher2',"localStorage['ondash:st']")
 r("s=$('s'),","s=null,"); r('href="icon/${encodeURI(c)}"','href="${ICO(c)}"')
 r('mute||!Rumo.mapa?','true?'); r("loadApps=()=>{apps=JSON.parse(Rumo.apps())}","loadApps=()=>{}"); r("st.day=!!o.day}catch(e){}","st.day=!!o.day}catch(e){}") if 'st.day=!!o.day}catch(e){}' in des else None
-r("lim=get('lim',0),arr=get('arr',''),esc0=get('esc',[])","lim=get('lim',null),arr=get('arr',null),esc0=get('esc',null)") # até o carro dizer, não se sabe
+r("lug=get('lug',true)","lug=get('lug',null)"); r("lim=get('lim',0),lug=get('lug',null),arr=get('arr',''),esc0=get('esc',[])","lim=get('lim',null),lug=get('lug',null),arr=get('arr',null),esc0=get('esc',null)") # até o carro dizer, não se sabe
 des=re.sub(r"function sheet\(\)\{.*?\n return h\}\n","",des,flags=re.S)
 des=re.sub(r"// versão nova: o balão.*?(?=let bgk)","",des,flags=re.S)
 assert 'Rumo.' not in des,re.findall(r'.{30}Rumo\..{20}',des)

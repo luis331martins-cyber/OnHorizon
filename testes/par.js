@@ -51,6 +51,13 @@ await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>!document.getElem
 await foto(carro,'n4');await carro.click('#dest-s');assert.deepEqual(await carro.evaluate(()=>foi),[DEST,'com.waze']);assert(!await carro.isVisible('#dest'));
 await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>/Já chegou ao carro/.test(document.getElementById('corpo').textContent));
 await carro.evaluate(()=>{act('p:y');act('z:lim')});await carro.evaluate(()=>act('close'));await espera(carro,()=>!Sinc.pendente());await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>lim==100);await tel.click('[data-z="a"]');ok('Ir abre a navegação, e o que muda no carro volta ao iPhone');
+// onde ficou o carro
+await tel.click('[data-z="c"]');await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>lug===true&&/Aparece aqui depois/.test(document.getElementById('corpo').textContent));
+await cc.setOffline(true);await carro.evaluate(()=>onParou(38.7112345678,-9.1398765432,7.6,Date.now()-140*6e4));await carro.waitForTimeout(700);assert(await carro.evaluate(()=>!!lugP));await cc.setOffline(false);await espera(carro,()=>!lugP);
+await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>/há 2 h 20 min/.test(document.getElementById('corpo').textContent));await foto(tel,'lugar');
+assert.equal(await tel.getAttribute('#corpo a.b','href'),'https://maps.apple.com/?daddr=38.711235,-9.139877&dirflg=w');ok('o iPhone mostra onde ficou o carro, mesmo que o rádio estivesse sem internet');
+tel.once('dialog',d=>d.accept());await tel.click('#lugnao');await espera(tel,()=>!Sinc.pendente());await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>lug===false&&!lugP);await carro.evaluate(()=>onParou(1,1,1,Date.now()));assert(await carro.evaluate(()=>!lugP));assert.deepEqual(await tel.evaluate(()=>Sinc.buscar('ondash-lugar')),{lugar:null});ok('desligar no iPhone apaga o sítio e o rádio deixa de o guardar');
+await carro.evaluate(()=>conta());await foto(carro,'lugc');await carro.click('#conta-lug');await espera(carro,()=>lug&&!lugP);await carro.click('#conta-c0');await espera(carro,()=>!Sinc.pendente());await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>lug===true);await tel.click('[data-z="a"]');ok('ligar no rádio volta a ligar no iPhone');
 // sem rede
 await ci.setOffline(true);await tel.click('[data-t="c"]');await tel.click('[data-o="3"]');await espera(tel,()=>/Sem internet/.test(document.getElementById('estado').textContent));await ci.setOffline(false);await tel.evaluate(()=>Sinc.correr());await espera(tel,()=>!Sinc.pendente());
 await carro.evaluate(()=>Sinc.correr());await espera(carro,()=>st.c==3);ok('mudança feita sem rede seguiu depois');

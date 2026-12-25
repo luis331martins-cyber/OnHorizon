@@ -155,7 +155,7 @@ public class MainActivity extends Activity implements LocationListener {
     }
     private final android.content.BroadcastReceiver ecra = new android.content.BroadcastReceiver() {
         @Override public void onReceive(android.content.Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { apagadoAt = SystemClock.elapsedRealtime(); h.removeCallbacks(tirarCapa); porCapa(); }
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { dizerLugar(); apagadoAt = SystemClock.elapsedRealtime(); h.removeCallbacks(tirarCapa); porCapa(); }
             else verSono();
         }
     };
@@ -333,7 +333,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (esperaAutorizacao) { esperaAutorizacao = false; if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) verVersao(true); else versao("parado", null); }
         else procurar(); }
     @Override protected void onPause() { visible = false; h.removeCallbacks(tick); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); h.removeCallbacks(voltarDaRadio); unregisterReceiver(instalador); unregisterReceiver(ecra); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getContentResolver().unregisterContentObserver(obs); h.removeCallbacks(voltarDaRadio); h.removeCallbacks(parou); unregisterReceiver(instalador); unregisterReceiver(ecra); try { unregisterReceiver(avisos); } catch (RuntimeException ignored) { } stopGps(); stopService(new Intent(this, TripService.class)); mapa.fechar(); web.destroy(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); js("window.goHome&&goHome()"); }
     @Override public void onBackPressed() { js("window.goHome&&goHome()"); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
@@ -429,7 +429,17 @@ public class MainActivity extends Activity implements LocationListener {
         lastFix = l.getElapsedRealtimeNanos();
         if (dt > 0 && dt < 10) { secs += dt; if (v > 0) { km += v * dt / 3600; moving += dt; max = Math.max(max, v); } }
         long now = System.currentTimeMillis();
-        if (v > 5) { moved = now; if (now - lastSave > 15000) { lastSave = now; getPreferences(MODE_PRIVATE).edit().putLong("moved", now).apply(); } }
+        if (v > 5) { h.removeCallbacks(parou); h.postDelayed(parou, 8000); porDizer = true; moved = now; if (now - lastSave > 15000) { lastSave = now; getPreferences(MODE_PRIVATE).edit().putLong("moved", now).apply(); } }
+    }
+    /** 8 s sem andar, ou o ecrã a apagar-se: diz à página onde ficou. Numa garagem sem GPS fica o último sítio conhecido, a entrada. */
+    private boolean porDizer;
+    private final Runnable parou = this::dizerLugar;
+    private void dizerLugar() {
+        h.removeCallbacks(parou); Location l = loc;
+        if (!porDizer || l == null) return;
+        porDizer = false;
+        note("carro parado: sítio com " + Math.round(l.getAccuracy()) + " m de margem");
+        js("window.onParou&&onParou(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 0) + "," + moved + ")");
     }
     @Override public void onLocationChanged(Location l) { trip(l); velocidade(l); loc = l; locAt = SystemClock.elapsedRealtime(); js("window.onGps&&onGps(" + (l.hasSpeed() ? l.getSpeed() * 3.6 : 0) + "," + (l.hasBearing() ? l.getBearing() : -1) + ")"); }
     @Override public void onStatusChanged(String p, int s, Bundle b) { }
@@ -504,11 +514,11 @@ public class MainActivity extends Activity implements LocationListener {
         /** Segunda cópia das definições, escrita logo no disco: o navegador interno demora a gravar e pode perdê-las se a app for fechada. */
         @JavascriptInterface public void copiar(String k, String v) { if (v != null && v.length() < 20000) getSharedPreferences("copias", MODE_PRIVATE).edit().putString(k, v).commit(); }
         @JavascriptInterface public String copias() { return new JSONObject(getSharedPreferences("copias", MODE_PRIVATE).getAll()).toString(); }
-        /** Volume do Android: -1 baixa, 1 sobe, 0 só lê. Devolve "valor,máximo" e "nao" se o rádio não deixou. */
+        /** Volume do Android, em degraus: negativo baixa, positivo sobe, 0 só lê. Devolve "valor,máximo" e "nao" se o rádio não deixou. */
         @JavascriptInterface public String volume(int d) {
             int m = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             if (d == 0) return v + "," + m;
-            int n = Math.max(0, Math.min(m, v + (d < 0 ? -1 : 1) * Math.max(1, m / 20)));
+            int n = Math.max(0, Math.min(m, v + d * Math.max(1, m / 20)));
             if (n == v) return v + "," + m;
             try { am.setStreamVolume(AudioManager.STREAM_MUSIC, n, 0); } catch (RuntimeException e) { note("volume no ecrã: " + e.getMessage()); }
             int r = am.getStreamVolume(AudioManager.STREAM_MUSIC);
