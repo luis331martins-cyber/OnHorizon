@@ -564,6 +564,9 @@ r(" if(d.k&&keyAt(e)==d.k)act(d.k)});"," if(d.k&&keyAt(e)==d.k)act(d.k,e.timeSta
 r("const back=(k,d)=>","const back=(k,d)=>/^m(gig|luz|canto)$/.test(k)?marcaFundo(k,d):")
 r("+C[st.c][0]+foto.length;","+C[st.c][0]+foto.length+(/^m(gig|luz|canto)$/.test(B[st.b][0])?'m'+st.l+(st.l==23?logo.length:''):'');")
 r("'trovoada','carbver']","'trovoada','carbver','mgig','mluz','mcanto']")
+# o OnHorizon abre sempre; aqui escolhe-se uma app a mais
+r("'Ao ligar o carro, abrir',lab(arr)||'Nenhuma app'","'Ao ligar o carro, abrir',!SY.home?'Falta ativar o OnHorizon em Autorizações':lab(arr)?'OnHorizon e depois '+lab(arr):'Só o OnHorizon'")
+r("pick?[['Deixar vazio','']]","pick?[[pick[0]==9?'Só o OnHorizon':'Deixar vazio','']]")
 # ---- 3.4: volume a deslizar o dedo para cima ou para baixo, sem procurar um botão; vale em todos os estilos
 i=s.index("+voz(40,626,144,68)"); j=s.index("+pers(447,626,265,68)",i); s=s[:i]+"+voz(40,626,150,68)+dn(202,626,176,68)+pers(390,626,322,68)"+s[j+len("+pers(447,626,265,68)"):]
 r("let volMao=0;","""let volMao=0,vy=null;

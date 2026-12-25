@@ -33,6 +33,8 @@ await est({listener:true,musica:false});assert((await txt()).includes('Toca para
 await est({musica:true});assert(await ev(()=>play&&T[0][1]=='A tocar'));
 await est({media:{title:'Rádio Comercial',artist:'',pkg:'com.waze',playing:true,p:0}});assert((await txt()).includes('Rádio Comercial')&&await ev(()=>T[0][1]=='Waze'));await k('ouvir');assert.equal(await fez(),'launch com.waze/.P');
 await ev(()=>{Rumo.state=antigo;refresh();draw()});ok('cartão da música mostra o rádio e abre a app certa');
-await k('p:y');await k('z:arr');await k('a3');assert((await txt()).includes('OnAir'));const abre=async(n,toca)=>{await ev(n=>{localStorage.n=n},n);await p.reload();if(toca)await p.mouse.click(1000,20);await p.waitForTimeout(8600);return fez()};
+await k('p:y');await k('z:arr');assert((await txt()).includes('Só o OnHorizon'));await foto('f-arr1');await k('a3');
+{const h=await ev(()=>SY.home);await ev(()=>{SY.home=true;draw()});assert((await txt()).includes('OnHorizon e depois OnAir'));await ev(()=>{const a=arr;arr='';draw();arr=a});assert((await txt()).includes('Só o OnHorizon'));await foto('f-arr2');await ev(()=>{SY.home=false;draw()});assert((await txt()).includes('Falta ativar o OnHorizon'));await ev(h=>{SY.home=h;draw()},h)}
+const abre=async(n,toca)=>{await ev(n=>{localStorage.n=n},n);await p.reload();if(toca)await p.mouse.click(1000,20);await p.waitForTimeout(8600);return fez()};
 assert(/launch pt.onair/.test(await abre(0)));assert(!/launch/.test(await abre(5)));assert(!/launch/.test(await abre(0,true)));ok('ao ligar o carro abre a app uma vez, e não se tocares no ecrã');
 assert.deepEqual(erros,[]);ok('sem erros');await b.close()})().catch(e=>{console.log('FALHOU',e.stack.slice(0,900));process.exit(1)});
