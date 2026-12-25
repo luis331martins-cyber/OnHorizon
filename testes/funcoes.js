@@ -14,6 +14,10 @@ const N=await ev(()=>({b:B.length,m:M.length,l:LG.length,s:S.length,f:LT.length,
 for(const m of['Mercedes-Benz','BMW'])for(const e of['ios','norteo']){await ev(([m,e])=>{closeAll();st.b=B.findIndex(x=>x[0]=='mgira');st.l=LG.findIndex(x=>x[0]==m);st.s=S.findIndex(x=>x[0]==e);draw()},[m,e]);const r=await g();assert(!r[0]&&Math.abs(r[1])<2&&Math.abs(r[2])<16&&r[3]=='running',m+e+r);await foto('f-gira-'+m.slice(0,3)+e)}
 await ev(()=>onGps(50,10));assert.equal((await g())[3],'paused');await ev(()=>{onGps(4,10)});assert.equal((await g())[3],'paused');await ev(()=>{onGps(0,10)});assert.equal((await g())[3],'running');
 await ev(()=>act('p:b'));assert(await ev(()=>document.getElementById('gira').hidden&&pagF==1));await foto('f-fundos2');await k('pg');await foto('f-fundos1');assert(await ev(()=>pagF==0));await ev(a=>{closeAll();Object.assign(st,JSON.parse(a));save();spd=null;draw()},antes);ok('luz a correr no sítio certo, e para com o carro a andar')}
+// rádio de origem, pelas Apps e pelas Definições
+await ev(()=>{Rumo.origem=()=>JSON.stringify([['Definições do rádio','s/.S','s'],['Ecrã original','h/.H','h'],['Bluetooth do carro','b/.B','a']]);for(const n of['casa','launch','sys'])Rumo[n]=(...a)=>feito.push([n,...a].join(' '));closeAll();draw()});
+for(const[i,e]of[[0,'sys settings'],[1,'casa h/.H'],[2,'launch b/.B']]){await k('f5');await foto('f-apps');await k('dorig');assert((await txt()).includes('Ecrã original'));await foto('f-orig');await ev(()=>{feito.length=0});await k('a'+i);assert.equal(await ev(()=>feito.join()),e);assert(await ev(()=>!panel&&!orig))}
+await k('p:y');await foto('f-tabs');await k('dorig');assert((await txt()).includes('Rádio de origem'));await k('close');await k('f5');assert(!(await txt()).includes('Ecrã original'));await ev(()=>{closeAll();draw()});ok('rádio de origem: definições, ecrã original e apps');
 // play sem ninguém a responder abre a rádio
 await fez();await ev(()=>{SY.media=null;abrirRadio()});assert((await fez()).includes('launch pt.onair.radio/.P'));ok('play sem resposta abre a rádio');
 // sol: Lisboa, inverno e verão

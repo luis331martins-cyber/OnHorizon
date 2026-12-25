@@ -475,6 +475,29 @@ public class MainActivity extends Activity implements LocationListener {
             JSONArray a = new JSONArray(); for (String[] x : r) a.put(new JSONArray(Arrays.asList(x)));
             return a.toString();
         }
+        /** O que já vinha no rádio: as definições, o ecrã principal original e as apps de sistema (sem as do Google). [nome, componente, s|h|a] */
+        @JavascriptInterface public String origem() {
+            PackageManager pm = getPackageManager(); JSONArray a = new JSONArray(); Set<String> ja = new HashSet<>(); ja.add(getPackageName());
+            ResolveInfo d = pm.resolveActivity(new Intent(Settings.ACTION_SETTINGS), 0);
+            a.put(new JSONArray(Arrays.asList("Definições", d == null ? "" : comp(d), "s"))); if (d != null) ja.add(d.activityInfo.packageName);
+            for (ResolveInfo i : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL))
+                if (deSistema(i) && !i.activityInfo.name.endsWith("FallbackHome") && ja.add(comp(i))) a.put(new JSONArray(Arrays.asList("Ecrã original", comp(i), "h")));
+            List<String[]> r = new ArrayList<>();
+            for (ResolveInfo i : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+                String p = i.activityInfo.packageName;
+                if (deSistema(i) && !ja.contains(p) && !ja.contains(comp(i)) && !p.startsWith("com.google.") && !p.equals("com.android.vending") && !p.equals("com.android.chrome")) r.add(new String[]{String.valueOf(i.loadLabel(pm)), comp(i), "a"});
+            }
+            Collator c = Collator.getInstance(); Collections.sort(r, (x, y) -> c.compare(x[0], y[0]));
+            for (String[] x : r) a.put(new JSONArray(Arrays.asList(x)));
+            return a.toString();
+        }
+        private String comp(ResolveInfo i) { return new ComponentName(i.activityInfo.packageName, i.activityInfo.name).flattenToShortString(); }
+        private boolean deSistema(ResolveInfo i) { return (i.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0; }
+        /** Abre outro ecrã principal só desta vez, sem mudar o escolhido. */
+        @JavascriptInterface public void casa(String comp) {
+            ComponentName c = ComponentName.unflattenFromString(comp);
+            if (c != null) open(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c), "Não consegui abrir o ecrã original");
+        }
         @JavascriptInterface public void launch(String comp) {
             ComponentName c = ComponentName.unflattenFromString(comp);
             if (c != null) open(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED), "Não consegui abrir a app");
