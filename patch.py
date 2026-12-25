@@ -540,6 +540,17 @@ r("function acender(){","function abrirRadio(){const m=SY.media,a=m?apps.find(x=
 # botões principais: um toque abre logo a app predefinida (a primeira), pressionar mostra as outras
 r("else if(k[0]=='f')open=open==+k[1]?-1:+k[1];","else if(k[0]=='f'){const g=+k[1],c=slots&&slots[g].find(x=>lab(x));if(open==g&&!hold)open=-1;else if(hold||!c)open=g;else{open=-1;Rumo.launch(c)}}")
 r("if(dn.k[0]=='x'||panel=='apps'","if(dn.k[0]=='x'||!panel&&/^f[0-4]$/.test(dn.k)||panel=='apps'")
+# volume no ecrã, no estilo Relógio e Norteo: altifalante em baixo e − + no cartão
+r("+voz(40,626,150,68)+dn(202,626,176,68)+pers(390,626,322,68)","""+voz(40,626,144,68)+dn(191,626,174,68)+btn('vol','Volume',`<circle class="f" cx="406" cy="660" r="34" fill="url(#g)" stroke="${som?'var(--a)':'var(--l)'}" stroke-width="${som?4:1.5}"/>`+ic('vol',406,660,38,'t'))+pers(447,626,265,68)""")
+i=s.index("ic(vol?'vol':'mudo',112,417,76,'t')"); j=s.index(":capa(58,362,110)",i)
+s=s[:i]+"""btn('v-','Baixar',`<circle class="f" cx="106" cy="417" r="44" fill="var(--l)"/><path class="i t" style="stroke-width:6" d="M88 417h36"/>`)+btn('v+','Subir',`<circle class="f" cx="646" cy="417" r="44" fill="var(--a)"/><path class="i" stroke="#fff" style="stroke-width:6" d="M628 417h36M646 399v36"/>`)+tx('Volume',180,398,28,'class="m"')+tx(vol,572,402,46,'text-anchor="end"',600)+R(180,428,392,18,9,'fill="var(--l)"')+R(180,428,392*Math.min(1,vol/vmax),18,9,'fill="var(--a)"')"""+s[j:]
+r("clearTimeout(vt);if(panel)","clearTimeout(vt);if(Date.now()>volMao)volMao=0;if(panel)")
+r("volOn=false;draw()},2000)","volOn=false;draw()},volMao?5000:2000)")
+r("function act(k,hold){","""let volMao=0;
+// d: 0 só mostra, -1 baixa, 1 sobe. É só o volume do Android: o botão e o volante do carro mandam no resto.
+function volEcra(d){if(!window.Rumo||!Rumo.volume)return;const q=String(Rumo.volume(d)).split(',');volMao=Date.now()+5000;onVol(+q[0],+q[1]);if(q[2]=='nao'){volOn=false;say('O rádio não deixa mudar o volume daqui');draw()}}
+function act(k,hold){if(k=='vol'&&volOn){volOn=false;clearTimeout(vt);draw();return}if(k=='vol'||k=='v-'||k=='v+'){open=-1;volEcra(k=='v-'?-1:k=='v+'?1:0);return}
+""")
 # segunda cópia das definições, no Android e gravada na hora: é a que manda ao abrir
 r("const get=(k,d)=>{","""const COPIA=['launcher2','slots','arr','esc','dest','lim'],copiar=k=>{try{const v=localStorage.getItem(k);if(window.Rumo&&Rumo.copiar&&v!==null&&COPIA.indexOf(k)>=0)Rumo.copiar(k,v)}catch(e){}};
 try{const c=JSON.parse(window.Rumo&&Rumo.copias?Rumo.copias():'{}');COPIA.forEach(k=>{if(typeof c[k]=='string')localStorage.setItem(k,c[k]);else copiar(k)})}catch(e){}

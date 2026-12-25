@@ -376,9 +376,9 @@ function extra(sk,bk,mk,op){const now=new Date(),fr=st.day?'#fff':'#05060a',sh='
    +mostra(512,320,1.32,disco+c)+voz(212,628,150,68)+dn(374,628,172,68)+pers(558,628,270,68)+tx(dia,852,82,34,sh,600)+estados(82)+P(844,116,1036,262)+capa(872,144,206)+tx(cutt(T[tr][0],28),1108,190,40,'',600)+tx(cutt(T[tr][1],34),1108,232,29,'class="m"')+barra(1108,258,740)+cmd(1478,324,150,42)
    +P(844,398,1036,298)+tempo(880,414,1)+est(1486,426,362,72)}
  else if(sk=='norteo'){const som=volOn&&!mute,ab=op>=0&&!mute;
-  h+=(estados(70,-1316)+ceu(620,70,34)+tx(hora,376,250,200,mid+' '+sh,500)+tx(now.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'long'}),64,314,31,sh)+pq(466,314)+P(40,344,672,146)+(som?ic(vol?'vol':'mudo',112,417,76,'t')+tx('Volume',188,400,30,'',600)+tx(vol,684,404,44,'text-anchor="end"',600)+R(188,432,496,14,7,'fill="var(--l)"')+R(188,432,496*Math.min(1,vol/vmax),14,7,'fill="var(--a)"'):capa(58,362,110)+tx(cutt(T[tr][0],15),188,410,30,'',600)+tx(cutt(T[tr][1],19),188,446,25,'class="m"')+ouvir(46,350,478,134)+cmd(584,417,84,34)))
+  h+=(estados(70,-1316)+ceu(620,70,34)+tx(hora,376,250,200,mid+' '+sh,500)+tx(now.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'long'}),64,314,31,sh)+pq(466,314)+P(40,344,672,146)+(som?btn('v-','Baixar',`<circle class="f" cx="106" cy="417" r="44" fill="var(--l)"/><path class="i t" style="stroke-width:6" d="M88 417h36"/>`)+btn('v+','Subir',`<circle class="f" cx="646" cy="417" r="44" fill="var(--a)"/><path class="i" stroke="#fff" style="stroke-width:6" d="M628 417h36M646 399v36"/>`)+tx('Volume',180,398,28,'class="m"')+tx(vol,572,402,46,'text-anchor="end"',600)+R(180,428,392,18,9,'fill="var(--l)"')+R(180,428,392*Math.min(1,vol/vmax),18,9,'fill="var(--a)"'):capa(58,362,110)+tx(cutt(T[tr][0],15),188,410,30,'',600)+tx(cutt(T[tr][1],19),188,446,25,'class="m"')+ouvir(46,350,478,134)+cmd(584,417,84,34)))
    +(ab?[F[op]].concat(slots[op],0).map((f,i)=>{const x=90+i*114.4,q=(k,t,b,o)=>btn(k,t,R(x-46,512,92,92,25,'class="f" '+o)+b);return i==0?q('f'+op,'Fechar '+f[1],ic(f[0],x,558,52,'so2'),`fill="url(#k${op})" stroke="#fff" stroke-width="6"`):i==5?q('close','Fechar atalhos',`<path class="i t" style="stroke-width:5" d="M${x-15} 543l30 30M${x+15} 543l-30 30"/>`,'fill="url(#g)" stroke="var(--l)" stroke-width="2"'):lab(f)?q('x'+(i-1),esc(lab(f)),`<image href="icon/${encodeURI(f)}" x="${x-46}" y="512" width="92" height="92"/>`,'fill="transparent"'):q('x'+(i-1),'Escolher app',`<path class="i t" style="stroke-width:5" d="M${x-18} 558h36M${x} 540v36"/>`,'fill="var(--l)"')}):F.map((f,i)=>{const x=90+i*114.4,on=i===op;return btn('f'+i,f[1],R(x-46,512,92,92,25,`class="f" fill="url(#k${i})" stroke="${on?'#fff':'#ffffff55'}" stroke-width="${on?6:2}"`)+ic(f[0],x,558,52,'so2'))})).join('')
-   +voz(40,626,150,68)+dn(202,626,176,68)+pers(390,626,322,68)
+   +voz(40,626,144,68)+dn(191,626,174,68)+btn('vol','Volume',`<circle class="f" cx="406" cy="660" r="34" fill="url(#g)" stroke="${som?'var(--a)':'var(--l)'}" stroke-width="${som?4:1.5}"/>`+ic('vol',406,660,38,'t'))+pers(447,626,265,68)
    +R(736,24,1160,672,56,`${mute?'':'id="mapa"'} fill="#23252b" stroke="var(--l)" stroke-width="1.5"`)
    +(mute||!Rumo.mapa?`<g fill="none" stroke="#5b606c" stroke-width="14"><path d="M760 560 1180 330 1560 60M900 60 1240 420 1420 680M740 220 1870 470"/></g><path d="M1240 690 1180 330 1560 60" fill="none" stroke="#3b8cff" stroke-width="20" stroke-linejoin="round"/><circle cx="1205" cy="480" r="30" fill="#3b8cff" stroke="#fff" stroke-width="8"/>`+tx('Norteo',1316,620,54,mw,600):tx('A abrir o Norteo',1316,370,34,mw))}
  else if(sk=='mosaico'){const Q=(x,y,w,z,f='url(#g)')=>R(x,y,w,z,10,`fill="${f}"`),B1=(k,t,x,y,w,z,b,f)=>btn(k,t,R(x,y,w,z,10,`class="f" fill="${f||'url(#g)'}"`)+b);
@@ -459,7 +459,11 @@ let tm;const say=t=>{toast=t;clearTimeout(tm);tm=setTimeout(()=>{toast='';draw()
 const turn=d=>{st.m=(st.m+d+9)%9;save()};
 const closeAll=()=>{$('cx').hidden=true;panel='';open=-1;pick=null;verEsc=false;diagOn=false;volOn=false;toast=''};
 function choose(g,i){loadApps();pick=[g,i];panel='apps';page=0}
-function act(k,hold){toast='';volOn=false;
+let volMao=0;
+// d: 0 só mostra, -1 baixa, 1 sobe. É só o volume do Android: o botão e o volante do carro mandam no resto.
+function volEcra(d){if(!window.Rumo||!Rumo.volume)return;const q=String(Rumo.volume(d)).split(',');volMao=Date.now()+5000;onVol(+q[0],+q[1]);if(q[2]=='nao'){volOn=false;say('O rádio não deixa mudar o volume daqui');draw()}}
+function act(k,hold){if(k=='vol'&&volOn){volOn=false;clearTimeout(vt);draw();return}if(k=='vol'||k=='v-'||k=='v+'){open=-1;volEcra(k=='v-'?-1:k=='v+'?1:0);return}
+toast='';volOn=false;
  if(k=='pg')pagF=(pagF+1)%Math.ceil(B.length/24);
  else if(k.startsWith('p:')){panel=k.slice(2);if(panel=='b')pagF=st.b/24|0;open=-1;diagOn=false;verEsc=false;sec1=0;if(panel=='y')loadApps()}
  else if(k.startsWith('z:'))extra5(k.slice(2));
@@ -500,7 +504,7 @@ function ficha(a){const c=$('cx');c.hidden=false;c.innerHTML=`<form><h2>${esc(a[
 let acima=false;function margem(){acima=!!lim&&spd!==null&&spd>(acima?lim:lim+3);$('lim').hidden=!acima}
 // chamadas pela parte Android
 function goHome(){closeAll();draw();balao()}
-function onVol(v,m){vol=v;vmax=m||30;clearTimeout(vt);if(panel){if(!diagOn)say('Volume '+v)}else{toast='';volOn=true;vt=setTimeout(()=>{volOn=false;draw()},2000)}draw()}
+function onVol(v,m){vol=v;vmax=m||30;clearTimeout(vt);if(Date.now()>volMao)volMao=0;if(panel){if(!diagOn)say('Volume '+v)}else{toast='';volOn=true;vt=setTimeout(()=>{volOn=false;draw()},volMao?5000:2000)}draw()}
 const kmh=()=>Math.min(240,spd===null?0:spd),agulha=()=>{document.querySelectorAll('.agulha').forEach(e=>{e.style.transform=`translate(960px,690px) rotate(${kmh()/30*21.5-176}deg)`})};
 function abrirRadio(){const m=SY.media,a=m?apps.find(x=>x[1].startsWith(m.pkg+'/')):0,c=a?a[1]:slots&&slots[0].find(x=>lab(x));if(c){say('A abrir a rádio');Rumo.launch(c)}else choose(0,0);draw()}
 function acender(){const e=$('bgs').parentNode;e.classList.add('acender');clearTimeout(acender.t);acender.t=setTimeout(()=>e.classList.remove('acender'),3200)}

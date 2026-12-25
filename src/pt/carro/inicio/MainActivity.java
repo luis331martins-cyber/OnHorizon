@@ -504,6 +504,17 @@ public class MainActivity extends Activity implements LocationListener {
         /** Segunda cópia das definições, escrita logo no disco: o navegador interno demora a gravar e pode perdê-las se a app for fechada. */
         @JavascriptInterface public void copiar(String k, String v) { if (v != null && v.length() < 20000) getSharedPreferences("copias", MODE_PRIVATE).edit().putString(k, v).commit(); }
         @JavascriptInterface public String copias() { return new JSONObject(getSharedPreferences("copias", MODE_PRIVATE).getAll()).toString(); }
+        /** Volume do Android: -1 baixa, 1 sobe, 0 só lê. Devolve "valor,máximo" e "nao" se o rádio não deixou. */
+        @JavascriptInterface public String volume(int d) {
+            int m = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (d == 0) return v + "," + m;
+            int n = Math.max(0, Math.min(m, v + (d < 0 ? -1 : 1) * Math.max(1, m / 20)));
+            if (n == v) return v + "," + m;
+            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, n, 0); } catch (RuntimeException e) { note("volume no ecrã: " + e.getMessage()); }
+            int r = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (r == v) note("volume no ecrã: o rádio ficou em " + v);
+            return r + "," + m + (r == v ? ",nao" : "");
+        }
         @JavascriptInterface public void media(String k) { h.post(() -> comando(k)); }
         /** Lugar do Norteo no ecrã. l = 0 esconde-o, l < 0 fecha-o. */
         @JavascriptInterface public void mapa(int x, int y, int l, int a) {
